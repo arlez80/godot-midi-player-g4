@@ -90,20 +90,28 @@ const sample_mode_loop_ends_by_key_depression:int = 3
 
 # ------------------------------------------------------------------------------
 # Classes
+
+## サウンドフォントデータ
 class SoundFontData:
 	var info:SoundFontInfo
 	var sdta:SoundFontSampleData
 	var pdta:SoundFontPresetData
 
+## サウンドフォントチャンク
 class SoundFontChunk:
+	## ヘッダID
 	var header:String = ""
+	## サイズ
 	var size:int = 0
+	## データ
 	var stream:StreamPeerBuffer
 
+## サウンドフォントバージョンタグ
 class SoundFontVersionTag:
 	var major:int = 0
 	var minor:int = 0
 
+## サウンドフォント情報
 class SoundFontInfo:
 	var ifil:SoundFontVersionTag = SoundFontVersionTag.new( )
 	var isng:String = ""
@@ -118,10 +126,12 @@ class SoundFontInfo:
 	var icmt:String = ""
 	var isft:String = ""
 
+## サウンドフォント:波形データ
 class SoundFontSampleData:
 	var smpl:PackedByteArray
 	var sm24:PackedByteArray
 
+## サウンドフォント:プリセットデータ
 class SoundFontPresetData:
 	var phdr:Array[SoundFontPresetHeader]
 	var pbag:Array[SoundFontBag]
@@ -133,6 +143,7 @@ class SoundFontPresetData:
 	var igen:Array[SoundFontGenerator]
 	var shdr:Array[SoundFontSampleHeader]
 
+## サウンドフォントプリセットヘッダ
 class SoundFontPresetHeader:
 	var name:String = ""
 	var preset:int = 0
@@ -188,21 +199,20 @@ class SoundFontSampleHeader:
 	var sample_link:int = 0
 	var sample_type:int = 0
 
-# 読み込んだ
+## サウンドフォントパース結果
 class SoundFontParseResult:
+	## エラーコード
 	var error:int = OK
+	## パース済みデータ
 	var data:SoundFontData = null
 
 	func _init():
 		pass
 
+## ファイルから読み込み
+## @param	path	ファイルパス
+## @return	サウンドフォント
 func read_file( path:String ) -> SoundFontParseResult:
-	#
-	# ファイルから読み込み
-	# @param	path	ファイルパス
-	# @return	サウンドフォント
-	#
-
 	var result: = SoundFontParseResult.new( )
 
 	var f: = FileAccess.open( path, FileAccess.READ )
@@ -216,13 +226,10 @@ func read_file( path:String ) -> SoundFontParseResult:
 	result.data = self._read( stream )
 	return result
 
+## 配列から読み込み
+## @param	data	データ
+## @return	サウンドフォント
 func read_data( data:PackedByteArray ) -> SoundFontParseResult:
-	#
-	# 配列から読み込み
-	# @param	data	データ
-	# @return	サウンドフォント
-	#
-
 	var stream:StreamPeerBuffer = StreamPeerBuffer.new( )
 	stream.set_data_array( data )
 	stream.big_endian = false
@@ -231,13 +238,10 @@ func read_data( data:PackedByteArray ) -> SoundFontParseResult:
 	result.data = self._read( stream )
 	return result
 
+## 読み込み
+## @param	input	ストリーム
+## @return	サウンドフォント
 func _read( input:StreamPeerBuffer ) -> SoundFontData:
-	#
-	# 読み込み
-	# @param	input	ストリーム
-	# @return	サウンドフォント
-	#
-
 	self._check_chunk( input, "RIFF" )
 	self._check_header( input, "sfbk" )
 
@@ -249,37 +253,28 @@ func _read( input:StreamPeerBuffer ) -> SoundFontData:
 
 	return sf
 
+## チャンクチェック
+## @param	input	ストリーム
+## @param	hdr		ヘッダ文字列
 func _check_chunk( input:StreamPeerBuffer, hdr:String ) -> void:
-	#
-	# チャンクチェック
-	# @param	input	ストリーム
-	# @param	hdr		ヘッダ文字列
-	#
-
 	self._check_header( input, hdr )
 	if input.get_32( ) != 0:
 		pass
 
+## ヘッダーチェック
+## @param	input	ストリーム
+## @param	hdr		ヘッダ文字列
 func _check_header( input:StreamPeerBuffer, hdr:String ) -> void:
-	#
-	# ヘッダーチェック
-	# @param	input	ストリーム
-	# @param	hdr		ヘッダ文字列
-	#
-
 	var chk = input.get_string( 4 )
 	if hdr != chk:
 		print( "Doesn't exist " + hdr + " header" )
 		breakpoint
 
+## チャンク読み込み
+## @param	input			ストリーム
+## @param	required_header	ヘッダ確認
+## @return	チャンク
 func _read_chunk( stream:StreamPeerBuffer, required_header = null ) -> SoundFontChunk:
-	#
-	# チャンク読み込み
-	# @param	input			ストリーム
-	# @param	required_header	ヘッダ確認
-	# @return	チャンク
-	#
-
 	var chunk:SoundFontChunk = SoundFontChunk.new( )
 
 	chunk.header = stream.get_string( 4 )
@@ -295,13 +290,10 @@ func _read_chunk( stream:StreamPeerBuffer, required_header = null ) -> SoundFont
 
 	return chunk
 
+## INFOチャンクを読み込む
+## @param	stream	ストリーム
+## @return	サウンドフォントのINFO
 func _read_info( stream:StreamPeerBuffer ) -> SoundFontInfo:
-	#
-	# INFOチャンクを読み込む
-	# @param	stream	ストリーム
-	# @return	サウンドフォントのINFO
-	#
-
 	var chunk:SoundFontChunk = self._read_chunk( stream, "LIST" )
 	self._check_header( chunk.stream, "INFO" )
 
@@ -338,26 +330,20 @@ func _read_info( stream:StreamPeerBuffer ) -> SoundFontInfo:
 
 	return info
 
+## バージョンタグを読み込む
+## @param	ストリーム
+## @return	バージョンタグ
 func _read_version_tag( stream:StreamPeerBuffer ) -> SoundFontVersionTag:
-	#
-	# バージョンタグを読み込む
-	# @param	ストリーム
-	# @return	バージョンタグ
-	#
-
 	var vtag:SoundFontVersionTag = SoundFontVersionTag.new( )
 	vtag.major = stream.get_u16( )
 	vtag.minor = stream.get_u16( )
 
 	return vtag
 
+## SDTAを読み込む
+## @param	stream	ストリーム
+## @return	サンプルデータ
 func _read_sdta( stream:StreamPeerBuffer ) -> SoundFontSampleData:
-	#
-	# SDTAを読み込む
-	# @param	stream	ストリーム
-	# @return	サンプルデータ
-	#
-
 	var chunk:SoundFontChunk = self._read_chunk( stream, "LIST" )
 	self._check_header( chunk.stream, "sdta" )
 
@@ -372,13 +358,10 @@ func _read_sdta( stream:StreamPeerBuffer ) -> SoundFontSampleData:
 
 	return sdta
 
+## PDTAを読み込む
+## @param	stream	ストリーム
+## @return	プリセットデータ
 func _read_pdta( stream:StreamPeerBuffer ) -> SoundFontPresetData:
-	#
-	# PDTAを読み込む
-	# @param	stream	ストリーム
-	# @return	プリセットデータ
-	#
-
 	var chunk:SoundFontChunk = self._read_chunk( stream, "LIST" )
 	self._check_header( chunk.stream, "pdta" )
 
@@ -396,13 +379,10 @@ func _read_pdta( stream:StreamPeerBuffer ) -> SoundFontPresetData:
 
 	return pdta
 
+## phdr 読み込み
+## @param	stream	ストリーム
+## @return	プリセットヘッダーのリスト
 func _read_pdta_phdr( stream:StreamPeerBuffer ) -> Array[SoundFontPresetHeader]:
-	#
-	# phdr 読み込み
-	# @param	stream	ストリーム
-	# @return	プリセットヘッダーのリスト
-	#
-
 	var chunk:SoundFontChunk = self._read_chunk( stream, "phdr" )
 	var phdrs:Array[SoundFontPresetHeader] = []
 
@@ -423,13 +403,10 @@ func _read_pdta_phdr( stream:StreamPeerBuffer ) -> Array[SoundFontPresetHeader]:
 
 	return phdrs
 
+## *bag読み込み
+## @param	stream	ストリーム
+## @return	bagデータのリスト
 func _read_pdta_bag( stream:StreamPeerBuffer ) -> Array[SoundFontBag]:
-	#
-	# *bag読み込み
-	# @param	stream	ストリーム
-	# @return	bagデータのリスト
-	#
-
 	var chunk:SoundFontChunk = self._read_chunk( stream )
 	var bags:Array[SoundFontBag] = Array()
 
@@ -448,13 +425,10 @@ func _read_pdta_bag( stream:StreamPeerBuffer ) -> Array[SoundFontBag]:
 
 	return bags
 
+## *mod読み込み
+## @param	stream	ストリーム
+## @return	modulationデータのリスト
 func _read_pdta_mod( stream:StreamPeerBuffer ) -> Array[SoundFontModule]:
-	#
-	# *mod読み込み
-	# @param	stream	ストリーム
-	# @return	modulationデータのリスト
-	#
-
 	var chunk:SoundFontChunk = self._read_chunk( stream )
 	var mods:Array[SoundFontModule] = Array( )
 
@@ -476,13 +450,10 @@ func _read_pdta_mod( stream:StreamPeerBuffer ) -> Array[SoundFontModule]:
 
 	return mods
 
+## gen 読み込み
+## @param	stream	ストリーム
+## @return	generatorデータのリスト
 func _read_pdta_gen( stream:StreamPeerBuffer ) -> Array[SoundFontGenerator]:
-	#
-	# gen 読み込み
-	# @param	stream	ストリーム
-	# @return	generatorデータのリスト
-	#
-
 	var chunk:SoundFontChunk = self._read_chunk( stream )
 	var gens:Array[SoundFontGenerator] = Array( )
 
@@ -506,13 +477,10 @@ func _read_pdta_gen( stream:StreamPeerBuffer ) -> Array[SoundFontGenerator]:
 
 	return gens
 
+## inst読み込み
+## @param	stream	ストリーム
+## @return	楽器データのリスト
 func _read_pdta_inst( stream:StreamPeerBuffer ) -> Array[SoundFontInstrument]:
-	#
-	# inst読み込み
-	# @param	stream	ストリーム
-	# @return	楽器データのリスト
-	#
-
 	var chunk:SoundFontChunk = self._read_chunk( stream, "inst" )
 	var insts:Array[SoundFontInstrument] = Array( )
 
@@ -527,13 +495,10 @@ func _read_pdta_inst( stream:StreamPeerBuffer ) -> Array[SoundFontInstrument]:
 
 	return insts
 
+## shdr 読み込み
+## @param	stream	ストリーム
+## @return	波形データのリスト
 func _read_pdta_shdr( stream:StreamPeerBuffer ) -> Array[SoundFontSampleHeader]:
-	#
-	# shdr 読み込み
-	# @param	stream	ストリーム
-	# @return	波形データのリスト
-	#
-
 	var chunk:SoundFontChunk = self._read_chunk( stream, "shdr" )
 	var shdrs:Array[SoundFontSampleHeader] = Array( )
 

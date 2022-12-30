@@ -1,8 +1,8 @@
-#
-#	100% pure GDScript MIDI Player [Godot MIDI Player] by あるる（きのもと 結衣） @arlez80
-#
-#	MIT License
-#
+##
+##	100% pure GDScript MIDI Player [Godot MIDI Player] by あるる（きのもと 結衣） @arlez80
+##
+##	MIT License
+##
 
 class_name MidiPlayer
 
@@ -14,75 +14,121 @@ const ADSR = preload( "ADSR.tscn" )
 
 # -------------------------------------------------------
 # 定数
+
+## 最大トラック数
 const max_track:int = 16
+## 最大チャンネル数
 const max_channel:int = 16
+## 最大ノート番号
 const max_note_number:int = 128
+## 最大プログラム番号
 const max_program_number:int = 128
+## ドラムトラックチャンネル番号
 const drum_track_channel:int = 0x09
 
+## MIDI Master Bus Name
 const midi_master_bus_name:String = "arlez80_GMP_MASTER_BUS"
+## MIDI Channnel Bus Name
 const midi_channel_bus_name:String = "arlez80_GMP_CHANNEL_BUS%d"
 
 # -----------------------------------------------------------------------------
 # Classes
+
+## 各チャンネルのエフェクト管理
 class GodotMIDIPlayerChannelAudioEffect:
+	## パン
 	var ae_panner:AudioEffectPanner = null
+	## リバーブ
 	var ae_reverb:AudioEffectReverb = null
+	## コーラス
 	var ae_chorus:AudioEffectChorus = null
 
+## システムエクスクルーシブ管理
 class GodotMIDIPlayerSysEx:
+	## GS Reset
 	var gs_reset:bool
+	## GM System オン
 	var gm_system_on:bool
+	## XG System オン
 	var xg_system_on:bool
 
+	## コンストラクタ
 	func _init():
 		self.initialize( )
 
+	## 初期化
+	##
+	## 全て未受信化する。
 	func initialize( ) -> void:
 		self.gs_reset = false
 		self.gm_system_on = false
 		self.xg_system_on = false
 
+## 再生中トラック状態
 class GodotMIDIPlayerTrackStatus:
+	## イベント
 	var events:Array[SMF.MIDIEventChunk] = []
+	## イベントポインタ
 	var event_pointer:int = 0
 
+## チャンネル状態
 class GodotMIDIPlayerChannelStatus:
+	## チャンネル番号
 	var number:int
+	## トラック名
 	var track_name:String
+	## 楽器名
 	var instrument_name:String
+	## ノートオンリスト
 	var note_on:Dictionary
+	## チャンネルミュート
 	var mute:bool
 
+	## 選択中バンク番号
 	var bank:int
+	## プログラム番号
 	var program:int
+	## ピッチベンド値
 	var pitch_bend:float
 
+	## 音量値
 	var volume:float
+	## エクスプレッション値
 	var expression:float
-	var reverb:float		# Effect 1
-	var tremolo:float		# Effect 2
-	var chorus:float		# Effect 3
-	var celeste:float		# Effect 4
-	var phaser:float		# Effect 5
+	## リバーブ: Effect 1
+	var reverb:float
+	## トレモロ: Effect 2
+	var tremolo:float
+	## コーラス: Effect 3
+	var chorus:float
+	## セレステ: Effect 4
+	var celeste:float
+	## フェーザー: Effect 5
+	var phaser:float
+	## モジュレーション
 	var modulation:float
-	var hold:bool			# Hold 1
+	## ホールド / ダンパー (Hold 1)
+	var hold:bool
+	## ポルタメント
 	var portamento:float
+	## サステヌート
 	var sostenuto:float
+	## フリーズ (Hold 2)
 	var freeze:bool
+	## パン
 	var pan:float
-	
+
+	## ドラムトラックか？
 	var drum_track:bool
 
+	## RPNステータス
 	var rpn:GodotMIDIPlayerChannelStatusRPN
 
+	## コンストラクタ
+	## @param	_number		チャンネル番号
+	## @param	_bank		バンク番号
+	## @param	_drum_track	ドラムトラックか？
 	func _init(_number:int,_bank:int = 0,_drum_track:bool = false):
-		#
-		# コンストラクタ
-		# @param	_number
-		# @param	_bank
-		# @param	_drum_track
-		#
 		self.number = _number
 		self.track_name = "Track %d" % _number
 		self.instrument_name = "Track %d" % _number
@@ -92,19 +138,14 @@ class GodotMIDIPlayerChannelStatus:
 		self.rpn = GodotMIDIPlayerChannelStatusRPN.new( )
 		self.initialize( )
 
+	## 通知（メモリ破棄用）
+	## @param	what	通知要因
 	func _notification( what:int ):
-		#
-		# 通知（メモリ破棄用）
-		# @param	what	通知要因
-		#
 		if what == NOTIFICATION_PREDELETE:
 			self.note_on.clear( )
 
+	## チャンネル初期化
 	func initialize( ) -> void:
-		#
-		# チャンネル初期化
-		#
-
 		self.note_on = {}
 		self.program = 0
 
@@ -125,25 +166,29 @@ class GodotMIDIPlayerChannelStatus:
 
 		self.rpn.initialize( )
 
+## RPNチャンネルステータス
 class GodotMIDIPlayerChannelStatusRPN:
+	## 選択済みMSB
 	var selected_msb:int
+	## 選択済みLSB
 	var selected_lsb:int
 	
+	## ピッチベンド
 	var pitch_bend_sensitivity:float
 	var pitch_bend_sensitivity_msb:float
 	var pitch_bend_sensitivity_lsb:float
 	
+	## モジュレーション
 	var modulation_sensitivity:float
 	var modulation_sensitivity_msb:float
 	var modulation_sensitivity_lsb:float
 
+	## コンストレイント
 	func _init():
 		self.initialize( )
 
+	## RPN初期化
 	func initialize( ) -> void:
-		#
-		# RPN初期化
-		#
 		self.selected_msb = 0
 		self.selected_lsb = 0
 		
@@ -158,63 +203,67 @@ class GodotMIDIPlayerChannelStatusRPN:
 # -----------------------------------------------------------------------------
 # Export
 
-# 最大発音数
+## 最大発音数
 @export_range (0, 256) var max_polyphony:int = 96 : set = set_max_polyphony
-# ファイル
+## ファイル
 @export_file ("*.mid") var file:String = "" : set = set_file
-# 再生中か？
+## 再生中か？
 @export var playing:bool = false
-# 再生速度
+## 再生速度
 @export_range (0.0, 100.0) var play_speed:float = 1.0
-# 音量
-#@export_range (-80.0, 0.0) -80がエラーになるので後から
+## 音量
 @export var volume_db:float = -20.0 : set = set_volume_db
-# キーシフト
+#TODO: @export_range (-80.0, 0.0) -80がエラーになるのでどうにかする
+## キーシフト
 @export var key_shift:int = 0
-# ループフラグ
+## ループフラグ
 @export var loop:bool = false
-# ループ開始位置
+## ループ開始位置
 @export var loop_start:float = 0.0
-# 全ての音をサウンドフォントから読むか？
+## 全ての音をサウンドフォントから読むか？
 @export var load_all_voices_from_soundfont:bool = true
-# サウンドフォント
+## サウンドフォント
 @export_file ("*.sf2") var soundfont:String = "" : set = set_soundfont
-# mix_target same as AudioStreamPlayer's one
+## 合成
 @export var mix_target:AudioStreamPlayer.MixTarget = AudioStreamPlayer.MIX_TARGET_STEREO
-# bus same as AudioStreamPlayer's one
+## 出力先
 @export var bus:StringName = &"Master"
-# 1秒間処理する回数
+## 1秒間処理する回数
 @export_range (10, 480) var sequence_per_seconds:int = 120
 
 # -----------------------------------------------------------------------------
 # 変数
 
-# MIDI Playerスレッド
+## MIDI Playerスレッド
 var thread:Thread = null
+## thread用mutex
 var mutex:Mutex = Mutex.new()
+## ステッド削除
 var thread_delete:bool = false
+## スレッドなしモード
 var no_thread_mode:bool = false
-# MIDIデータ
+
+## MIDIデータ
 var smf_data:SMF.SMFData = null : set = set_smf_data
-# MIDIトラックデータ smf_dataを再生用に加工したデータが入る
+## MIDIトラックデータ smf_dataを再生用に加工したデータが入る
 @onready var track_status:GodotMIDIPlayerTrackStatus = GodotMIDIPlayerTrackStatus.new( )
-# 現在のテンポ
+## 現在のテンポ
 var tempo:float = 120.0 : set = set_tempo
-# 秒 -> タイムベース変換係数
+## 秒 -> タイムベース変換係数
 var seconds_to_timebase:float = 2.3
-# タイムベース -> 秒変換係数
+## タイムベース -> 秒変換係数
 var timebase_to_seconds:float = 1.0 / seconds_to_timebase
-# 位置
+## 位置
 var position:float = 0.0
-# 最終位置
+## 最終位置
 var last_position:int = 0
-# チャンネルステータス
+## チャンネルステータス
 var channel_status:Array[GodotMIDIPlayerChannelStatus]
-# サウンドフォントを再生用に加工したもの
+## サウンドフォントを再生用に加工したもの
 var bank:Bank = null
-# AudioStreamPlayer
+## 再生用AudioStreamPlayerリスト
 var audio_stream_players:Array[AudioStreamPlayerADSR] = []
-# ドラムトラック用アサイングループ
+## ドラムトラック用アサイングループ
 var drum_assign_groups:Dictionary = {
 	# Hi-Hats
 	42: 42,	# Closed Hi-Hat
@@ -230,24 +279,24 @@ var drum_assign_groups:Dictionary = {
 	78: 78,	# Mute Cuica
 	79: 78,	# Open Cuica
 }
-# SysEx
+## システムエクスクルーシブ管理
 @onready var sys_ex:GodotMIDIPlayerSysEx = GodotMIDIPlayerSysEx.new( )
 
-# MIDIチェンネルプレフィックス
+## MIDIチェンネルプレフィックス
 var _midi_channel_prefix:int = 0
-# 曲で使用中のプログラム番号を格納
+## 曲で使用中のプログラム番号を格納
 var _used_program_numbers:Array[int] = []
-# MIDIチャンネルエフェクト
+## MIDIチャンネルエフェクト
 var channel_audio_effects:Array[GodotMIDIPlayerChannelAudioEffect] = []
-# パンの強さを定義
+## パンの強さを定義
 var pan_power:float = 1.0
-# リバーブの強さを定義
+## リバーブの強さを定義
 var reverb_power:float = 0.5
-# コーラスの強さを定義
+## コーラスの強さを定義
 var chorus_power:float = 0.7
-# 再生準備ができているか？
+## 再生準備ができているか？
 var prepared_to_play:bool = false
-# AudioServerを初期化しているか？
+## AudioServerを初期化しているか？
 var is_audio_server_inited:bool = false
 # 
 var _previous_time:float
@@ -255,26 +304,37 @@ var _previous_time:float
 # -----------------------------------------------------------------------------
 # シグナル
 
+## テンポ変更
 signal changed_tempo( tempo )
+## テキストイベント
 signal appeared_text_event( text )
+## 著作権情報
 signal appeared_copyright( copyright )
+## トラック名
 signal appeared_track_name( channel_number, name )
+## 楽器名
 signal appeared_instrument_name( channel_number, name )
+## 歌詞
 signal appeared_lyric( lyric )
+## マーカー
 signal appeared_marker( marker )
+## キューポイント
 signal appeared_cue_point( cue_point )
+## GM Systemオン
 signal appeared_gm_system_on
+## GSリセット
 signal appeared_gs_reset
+## XG Systemオン
 signal appeared_xg_system_on
+## 生MIDIイベント
 signal midi_event( channel, event )
+## ループ時
 signal looped
+## 終了
 signal finished
 
+## 準備
 func _ready( ):
-	#
-	# 準備
-	#
-
 	# HTML5 もしくは デバッグモード時には強制的にスレッド未使用モードに変更する
 	if OS.get_name( ) == "HTML5" or OS.is_debug_build( ):
 		self.no_thread_mode = true
@@ -337,12 +397,9 @@ func _ready( ):
 	if self.playing:
 		self.play( )
 
+## 通知
+## @param	what	通知要因
 func _notification( what:int ):
-	#
-	# 通知
-	# @param	what	通知要因
-	#
-
 	# 破棄時
 	if what == NOTIFICATION_PREDELETE:
 		self.thread_delete = true
@@ -354,29 +411,20 @@ func _notification( what:int ):
 		#for i in range( 0, 16 ):
 		#	AudioServer.remove_bus( AudioServer.get_bus_index( self.midi_channel_bus_name % i ) )
 
+## Mutex Lock デバッグ用途
+## @param	callee	呼び出し元
 func _lock( callee:String ) -> void:
-	#
-	# Mutex Lock デバッグ用途
-	# @param	callee	呼び出し元
-	#
-
 	# print( "locked by %s" % callee )
 	self.mutex.lock( )
 
+## Mutex Unlock (for debug purpose)
+## @param	callee	呼び出し元
 func _unlock( callee:String ) -> void:
-	#
-	# Mutex Unlock (for debug purpose)
-	# @param	callee	呼び出し元
-	#
-
 	# print( "unlocked by %s" % callee )
 	self.mutex.unlock( )
 
+## 再生前の初期化
 func _prepare_to_play( ) -> bool:
-	#
-	# 再生前の初期化
-	#
-
 	self._lock( "prepare_to_play" )
 
 	# ファイル読み込み
@@ -405,11 +453,8 @@ func _prepare_to_play( ) -> bool:
 
 	return true
 
+## トラック初期化
 func _init_track( ) -> void:
-	#
-	# トラック初期化
-	#
-
 	var track_status_events:Array[SMF.MIDIEventChunk] = Array()
 
 	if len( self.smf_data.tracks ) == 1:
@@ -447,11 +492,8 @@ func _init_track( ) -> void:
 	self.track_status.events = track_status_events
 	self.track_status.event_pointer = 0
 
+## SMF解析
 func _analyse_smf( ) -> void:
-	#
-	# SMF解析
-	#
-
 	var channels:Array[Dictionary] = []
 	for i in range( max_channel ):
 		channels.append({ "number": i, "bank": 0, })
@@ -487,20 +529,14 @@ func _analyse_smf( ) -> void:
 			_:
 				pass
 
+## チャンネル初期化
 func _init_channel( ) -> void:
-	#
-	# チャンネル初期化
-	#
-
 	for channel in self.channel_status:
 		channel.initialize( )
 
+## 再生
+## @param	from_position	再生位置
 func play( from_position:float = 0.0 ) -> void:
-	#
-	# 再生
-	# @param	from_position	再生位置
-	#
-
 	self._previous_time = 0.0
 	if not self._prepare_to_play( ):
 		self.playing = false
@@ -512,12 +548,9 @@ func play( from_position:float = 0.0 ) -> void:
 	else:
 		self.seek( from_position )
 
+## シーク
+## @param	from_position	再生位置
 func seek( to_position:float ) -> void:
-	#
-	# シーク
-	# @param	from_position	再生位置
-	#
-
 	self._lock( "seek" )
 	self._previous_time = 0.0
 	self._stop_all_notes( )
@@ -550,11 +583,8 @@ func seek( to_position:float ) -> void:
 	self.track_status.event_pointer = pointer
 	self._unlock( "seek" )
 
+## 停止
 func stop( ) -> void:
-	#
-	# 停止
-	#
-
 	self._lock( "stop" )
 
 	self._previous_time = 0.0
@@ -563,29 +593,20 @@ func stop( ) -> void:
 
 	self._unlock( "stop" )
 
+## リセット命令を強制的に発行する
 func send_reset( ) -> void:
-	#
-	# リセット命令を強制的に発行する
-	#
-
 	self._process_track_sys_ex_reset_all_channels( )
 
+## ファイル変更
+## @param	path	ファイルパス
 func set_file( path:String ) -> void:
-	#
-	# ファイル変更
-	# @param	path	ファイルパス
-	#
-
 	file = path
 	self.stop( )
 	self.smf_data = null
 
+## 同時発音数変更
+## @param	mp	同時発音数
 func set_max_polyphony( mp:int ) -> void:
-	#
-	# 同時発音数変更
-	# @param	mp	同時発音数
-	#
-
 	self._lock( "set_max_polyphony" )
 
 	max_polyphony = mp
@@ -605,12 +626,9 @@ func set_max_polyphony( mp:int ) -> void:
 
 	self._unlock( "set_max_polyphony" )
 
+## サウンドフォント変更
+## @param	path	ファイルパス
 func set_soundfont( path:String ) -> void:
-	#
-	# サウンドフォント変更
-	# @param	path	ファイルパス
-	#
-
 	self._lock( "set_soundfont" )
 
 	soundfont = path
@@ -632,32 +650,23 @@ func set_soundfont( path:String ) -> void:
 
 	self._unlock( "set_soundfont" )
 
+## SMFデータ更新
+## @param	sd	SMFデータ
 func set_smf_data( sd:SMF.SMFData ) -> void:
-	#
-	# SMFデータ更新
-	# @param	sd	SMFデータ
-	#
-
 	smf_data = sd
 	self.stop( )
 
+## テンポ設定
+## @param	bpm	テンポ
 func set_tempo( bpm:float ) -> void:
-	#
-	# テンポ設定
-	# @param	bpm	テンポ
-	#
-
 	tempo = bpm
 	self.seconds_to_timebase = tempo / 60.0
 	self.timebase_to_seconds = 60.0 / tempo
 	self.emit_signal( "changed_tempo", bpm )
 
+## 音量設定
+## @param	vdb	音量
 func set_volume_db( vdb:float ) -> void:
-	#
-	# 音量設定
-	# @param	vdb	音量
-	#
-
 	volume_db = vdb
 	if not self.is_audio_server_inited:
 		return
@@ -666,11 +675,8 @@ func set_volume_db( vdb:float ) -> void:
 	AudioServer.set_bus_volume_db( AudioServer.get_bus_index( self.midi_master_bus_name ), self.volume_db )
 	self._unlock( "set_volume_db" )
 
+## 全音を止める
 func _stop_all_notes( ) -> void:
-	#
-	# 全音を止める
-	#
-
 	for audio_stream_player in self.audio_stream_players:
 		audio_stream_player.hold = false
 		audio_stream_player.stop( )
@@ -678,12 +684,9 @@ func _stop_all_notes( ) -> void:
 	for channel in self.channel_status:
 		channel.note_on.clear( )
 
+## 毎フレーム処理
+## @param	delta
 func _process( delta:float ) -> void:
-	#
-	# 毎フレーム処理
-	# @param	delta
-	#
-
 	if self.no_thread_mode:
 		self._sequence( delta )
 	else:
@@ -695,11 +698,8 @@ func _process( delta:float ) -> void:
 			self.thread.start(Callable(self,"_thread_process"))
 			self._unlock( "_process" )
 
+## スレッドでの処理
 func _thread_process( ) -> void:
-	#
-	# スレッドでの処理
-	#
-
 	var last_time:int = Time.get_ticks_usec( )
 
 	while not self.thread_delete:
@@ -715,12 +715,9 @@ func _thread_process( ) -> void:
 		var msec:int = int( 1000 / self.sequence_per_seconds )
 		OS.delay_msec( msec )
 
+## シーケンス処理を行う
+## @param	delta	前回からの経過時間
 func _sequence( delta:float ) -> void:
-	#
-	# シーケンス処理を行う
-	# @param	delta	前回からの経過時間
-	#
-
 	if delta <= 0.0:
 		return
 
@@ -732,12 +729,9 @@ func _sequence( delta:float ) -> void:
 	for asp in self.audio_stream_players:
 		asp._update_adsr( delta )
 
+## トラック処理
+## @return	実行イベント数
 func _process_track( ) -> int:
-	#
-	# トラック処理
-	# @return	実行イベント数
-	#
-
 	var track:GodotMIDIPlayerTrackStatus = self.track_status
 	if track.events == null:
 		return 0
@@ -791,12 +785,9 @@ func _process_track( ) -> int:
 
 	return execute_event_count
 
+## 生MIDIメッセージ処理
+## @param	input_event	イベント
 func receive_raw_midi_message( input_event:InputEventMIDI ) -> void:
-	#
-	# 生MIDIメッセージ処理
-	# @param	input_event	イベント
-	#
-
 	var channel:GodotMIDIPlayerChannelStatus = self.channel_status[input_event.channel]
 
 	match input_event.message:
@@ -815,8 +806,7 @@ func receive_raw_midi_message( input_event:InputEventMIDI ) -> void:
 			# channel pressure プレイヤー自体が未実装
 			pass
 		MIDI_MESSAGE_PITCH_BEND:
-			# 3.1でおかしい値を返す対応。3.2ではvelocityが0のままのハズなので影響はない
-			var fixed_pitch:int = ( input_event.velocity << 7 ) | input_event.pitch
+			var fixed_pitch:int = input_event.pitch
 			self._process_pitch_bend( channel, fixed_pitch )
 		0x0F:
 			# InputEventMIDIはMIDI System Eventを飛ばしてこない！
@@ -825,27 +815,21 @@ func receive_raw_midi_message( input_event:InputEventMIDI ) -> void:
 			print( "unknown message %x" % input_event.message )
 			breakpoint
 
+## ピッチベンド処理
+## @param	channel	チャンネルステータス
+## @param	value	設定値
 func _process_pitch_bend( channel:GodotMIDIPlayerChannelStatus, value:int ) -> void:
-	#
-	# ピッチベンド処理
-	# @param	channel	チャンネルステータス
-	# @param	value	設定値
-	#
-
 	var pb:float = float( value ) / 8192.0 - 1.0
 	var pbs:float = channel.rpn.pitch_bend_sensitivity
 	channel.pitch_bend = pb
 
 	self._apply_channel_pitch_bend( channel )
 
+## トラックイベント：ノートオフ処理
+## @param	channel				チャンネルステータス
+## @param	note				ノート番号
+## @param	force_disable_hold	強制的に hold1 を無視する
 func _process_track_event_note_off( channel:GodotMIDIPlayerChannelStatus, note:int, force_disable_hold:bool = false ) -> void:
-	#
-	# トラックイベント：ノートオフ処理
-	# @param	channel				チャンネルステータス
-	# @param	note				ノート番号
-	# @param	force_disable_hold	強制的に hold1 を無視する
-	#
-
 	var track_key_shift:int = self.key_shift if not channel.drum_track else 0
 	var key_number:int = note + track_key_shift
 	if channel.note_on.erase( key_number ):
@@ -858,14 +842,11 @@ func _process_track_event_note_off( channel:GodotMIDIPlayerChannelStatus, note:i
 			if force_disable_hold: asp.hold = false
 			asp.start_release( )
 
+## トラックイベント：ノートオン処理
+## @param	channel				チャンネルステータス
+## @param	note				ノート番号
+## @param	velocity			ベロシティ
 func _process_track_event_note_on( channel:GodotMIDIPlayerChannelStatus, note:int, velocity:int ) -> void:
-	#
-	# トラックイベント：ノートオン処理
-	# @param	channel				チャンネルステータス
-	# @param	note				ノート番号
-	# @param	velocity			ベロシティ
-	#
-
 	if channel.mute: return
 	if self.bank == null: return
 
@@ -909,14 +890,11 @@ func _process_track_event_note_on( channel:GodotMIDIPlayerChannelStatus, note:in
 
 	channel.note_on[ assign_group ] = true
 
+## トラックイベント：ノートオン処理
+## @param	channel	チャンネルステータス
+## @param	number	イベント番号
+## @param	value	値
 func _process_track_event_control_change( channel:GodotMIDIPlayerChannelStatus, number:int, value:int ) -> void:
-	#
-	# トラックイベント：ノートオン処理
-	# @param	channel	チャンネルステータス
-	# @param	number	イベント番号
-	# @param	value	値
-	#
-
 	match number:
 		SMF.control_number_volume:
 			channel.volume = float( value ) / 127.0
@@ -985,12 +963,9 @@ func _process_track_event_control_change( channel:GodotMIDIPlayerChannelStatus, 
 			# 無視
 			pass
 
+## チャンネルステータスアップデート
+## @param	channel	チャンネルステータス
 func update_channel_status( channel:GodotMIDIPlayerChannelStatus ) -> void:
-	#
-	# チャンネルステータスアップデート
-	# @param	channel	チャンネルステータス
-	#
-
 	self._apply_channel_volume( channel )
 	self._apply_channel_pitch_bend( channel )
 	self._apply_channel_modulation( channel )
@@ -999,20 +974,14 @@ func update_channel_status( channel:GodotMIDIPlayerChannelStatus ) -> void:
 	self._apply_channel_chorus( channel )
 	self._apply_channel_pan( channel )
 
+## チャンネルにボリューム適用
+## @param	channel	チャンネルステータス
 func _apply_channel_volume( channel:GodotMIDIPlayerChannelStatus ) -> void:
-	#
-	# チャンネルにボリューム適用
-	# @param	channel	チャンネルステータス
-	#
-
 	AudioServer.set_bus_volume_db( AudioServer.get_bus_index( self.midi_channel_bus_name % channel.number ), linear_to_db( channel.volume * channel.expression ) )
 
+## チャンネルにピッチベンド適用
+## @param	channel	チャンネルステータス
 func _apply_channel_pitch_bend( channel:GodotMIDIPlayerChannelStatus ) -> void:
-	#
-	# チャンネルにピッチベンド適用
-	# @param	channel	チャンネルステータス
-	#
-
 	var pbs:float = channel.rpn.pitch_bend_sensitivity
 	var pb:float = channel.pitch_bend
 	for asp in self.audio_stream_players:
@@ -1020,36 +989,24 @@ func _apply_channel_pitch_bend( channel:GodotMIDIPlayerChannelStatus ) -> void:
 			asp.pitch_bend_sensitivity = pbs
 			asp.pitch_bend = pb
 
+## チャンネルにリバーブ適用
+## @param	channel	チャンネルステータス
 func _apply_channel_reverb( channel:GodotMIDIPlayerChannelStatus ) -> void:
-	#
-	# チャンネルにリバーブ適用
-	# @param	channel	チャンネルステータス
-	#
-
 	self.channel_audio_effects[channel.number].ae_reverb.wet = channel.reverb * self.reverb_power
 
+## チャンネルにコーラス適用
+## @param	channel	チャンネルステータス
 func _apply_channel_chorus( channel:GodotMIDIPlayerChannelStatus ) -> void:
-	#
-	# チャンネルにコーラス適用
-	# @param	channel	チャンネルステータス
-	#
-
 	self.channel_audio_effects[channel.number].ae_chorus.wet = channel.chorus * self.chorus_power
 
+## チャンネルにパン適用
+## @param	channel	チャンネルステータス
 func _apply_channel_pan( channel:GodotMIDIPlayerChannelStatus ):
-	#
-	# チャンネルにパン適用
-	# @param	channel	チャンネルステータス
-	#
-
 	self.channel_audio_effects[channel.number].ae_panner.pan = ( ( channel.pan * 2 ) - 1.0 ) * self.pan_power
 
+## チャンネルにモジュレーション適用
+## @param	channel	チャンネルステータス
 func _apply_channel_modulation( channel:GodotMIDIPlayerChannelStatus ) -> void:
-	#
-	# チャンネルにモジュレーション適用
-	# @param	channel	チャンネルステータス
-	#
-
 	var ms:float = channel.rpn.modulation_sensitivity
 	var m:float = channel.modulation
 	for asp in self.audio_stream_players:
@@ -1057,24 +1014,18 @@ func _apply_channel_modulation( channel:GodotMIDIPlayerChannelStatus ) -> void:
 			asp.modulation_sensitivity = ms
 			asp.modulation = m
 
+## チャンネルにHold1適用
+## @param	channel	チャンネルステータス
 func _apply_channel_hold( channel:GodotMIDIPlayerChannelStatus ) -> void:
-	#
-	# チャンネルにHold1適用
-	# @param	channel	チャンネルステータス
-	#
-
 	var hold:bool = channel.hold
 	for asp in self.audio_stream_players:
 		if asp.channel_number == channel.number:
 			asp.hold = hold and ( not asp.request_release )
 
+## トラックイベント：RPNデータのMSBを設定
+## @param	channel	チャンネルステータス
+## @param	value	値
 func _process_track_event_control_change_rpn_data_entry_msb( channel:GodotMIDIPlayerChannelStatus, value:int ) -> void:
-	#
-	# トラックイベント：RPNデータのMSBを設定
-	# @param	channel	チャンネルステータス
-	# @param	value	値
-	#
-
 	match channel.rpn.selected_msb:
 		0:
 			match channel.rpn.selected_lsb:
@@ -1090,13 +1041,10 @@ func _process_track_event_control_change_rpn_data_entry_msb( channel:GodotMIDIPl
 		_:
 			pass
 
+## トラックイベント：RPNデータのLSBを設定
+## @param	channel	チャンネルステータス
+## @param	value	値
 func _process_track_event_control_change_rpn_data_entry_lsb( channel:GodotMIDIPlayerChannelStatus, value:int ) -> void:
-	#
-	# トラックイベント：RPNデータのLSBを設定
-	# @param	channel	チャンネルステータス
-	# @param	value	値
-	#
-
 	match channel.rpn.selected_msb:
 		0:
 			match channel.rpn.selected_lsb:
@@ -1111,13 +1059,10 @@ func _process_track_event_control_change_rpn_data_entry_lsb( channel:GodotMIDIPl
 		_:
 			pass
 
+## MIDIシステムイベント
+## @param	channel	チャンネルステータス
+## @param	event	イベントデータ
 func _process_track_system_event( channel:GodotMIDIPlayerChannelStatus, event:SMF.MIDIEventSystemEvent ) -> void:
-	#
-	# MIDIシステムイベント
-	# @param	channel	チャンネルステータス
-	# @param	event	イベントデータ
-	#
-
 	match event.args.type:
 		SMF.MIDISystemEventType.set_tempo:
 			self.tempo = 60000000.0 / float( event.args.bpm )
@@ -1147,13 +1092,10 @@ func _process_track_system_event( channel:GodotMIDIPlayerChannelStatus, event:SM
 			# 無視
 			pass
 
+## MIDIシステムイベント：track sys ex処理
+## @param	channel		チャンネルステータス
+## @param	event_args	イベントデータ
 func _process_track_sys_ex( channel:GodotMIDIPlayerChannelStatus, event_args ) -> void:
-	#
-	# MIDIシステムイベント：track sys ex処理
-	# @param	channel		チャンネルステータス
-	# @param	event_args	イベントデータ
-	#
-
 	# ==で比較するために変換しておく
 	var event_data: = Array( event_args.data )
 	var event_data_without_first_data: = event_data.slice( 1, len( event_args.data ) )
@@ -1175,11 +1117,8 @@ func _process_track_sys_ex( channel:GodotMIDIPlayerChannelStatus, event_args ) -
 				self.emit_signal( "appeared_xg_system_on" )
 				self._process_track_sys_ex_reset_all_channels( )
 
+## MIDIシステムイベント：リセット
 func _process_track_sys_ex_reset_all_channels( ) -> void:
-	#
-	# MIDIシステムイベント：リセット
-	#
-
 	for audio_stream_player in self.audio_stream_players:
 		audio_stream_player.hold = false
 		audio_stream_player.start_release( )
@@ -1192,14 +1131,10 @@ func _process_track_sys_ex_reset_all_channels( ) -> void:
 		self.channel_audio_effects[channel.number].ae_chorus.wet = channel.chorus * self.chorus_power
 		self.channel_audio_effects[channel.number].ae_panner.pan = ( ( channel.pan * 2 ) - 1.0 ) * self.pan_power
 
+## 未使用の AudioStreamPlayerADSR を取得する
+## 未使用がない場合はNoteOnしてから経過した時間がもっとも長いAudioStreamPlayerADSRを返す
+## @return	AudioStreamPlayerADSR
 func _get_idle_player( ) -> AudioStreamPlayerADSR:
-	#
-	# 未使用 AudioStreamPlayerADSR を取得する
-	# 未使用がない場合はNoteOnしてから経過した時間がもっとも長いAudioStreamPlayerADSRを返す
-	#
-	# @return	AudioStreamPlayerADSR
-	#
-
 	var released_audio_stream_player:AudioStreamPlayerADSR = null
 	var minimum_volume_db:float = -80.0
 	# var releasing_audio_stream_player:AudioStreamPlayerADSR = null
@@ -1221,13 +1156,10 @@ func _get_idle_player( ) -> AudioStreamPlayerADSR:
 
 	return oldest_audio_stream_player
 
+## 現在発音中の音色数を返す
+## @warning	サウンドフォントの複数発音楽器の影響あり。純粋に同時note checked数を得る場合は全チャンネルステータスのnote_onを参照すること。
+## @return		現在発音中の音色数
 func get_now_playing_polyphony( ) -> int:
-	#
-	# 現在発音中の音色数を返す
-	# @warning	サウンドフォントの複数発音楽器の影響あり。純粋に同時note checked数を得る場合は全チャンネルステータスのnote_onを参照すること。
-	# @return		現在発音中の音色数
-	#
-
 	var polyphony:int = 0
 	for audio_stream_player in self.audio_stream_players:
 		if audio_stream_player.playing:

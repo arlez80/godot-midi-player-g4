@@ -123,8 +123,8 @@ enum MIDIEventType {
 
 ## MIDIシステムイベント
 enum MIDISystemEventType {
-	sys_ex = 0x10000,					## システムイベント
-	divided_sys_ex = 0x10001,			## 分割システムイベント
+	sys_ex = 0x10000,					## システムエクスクルーシブ
+	divided_sys_ex = 0x10001,			## 分割システムエクスクルーシブ
 
 	sequence_number = 0x00,				## シーケンス番号
 	text_event = 0x01,					## テキストイベント
