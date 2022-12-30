@@ -156,7 +156,7 @@ class SMFData:
 	var format_type:int
 	var track_count:int
 	var timebase:int
-	var tracks:Array
+	var tracks:Array[MIDITrack]
 
 	func _init(_format_type:int = 0,_track_count:int = 0,_timebase:int = 480,_tracks:Array = []):
 		self.format_type = _format_type
@@ -166,9 +166,9 @@ class SMFData:
 
 class MIDITrack:
 	var track_number:int
-	var events:Array
+	var events:Array[MIDIEventChunk]
 
-	func _init(_track_number:int = 0,_events:Array = []):
+	func _init(_track_number:int = 0,_events:Array = []):	# Array[MIDIEventChunk]
 		self.track_number = _track_number
 		self.events = _events
 
@@ -334,7 +334,7 @@ func _read_track( input:StreamPeerBuffer, track_number:int ) -> MIDITrack:
 
 	var stream:StreamPeerBuffer = track_chunk.stream
 	var time:int = 0
-	var events:Array = []
+	var events:Array[MIDIEventChunk] = []
 
 	while 0 < stream.get_available_bytes( ):
 		var delta_time:int = self._read_variable_int( stream )
@@ -611,7 +611,7 @@ func _write_variable_int( stream:StreamPeerBuffer, i:int ):
 	# @param	i
 	#
 
-	var numbers:Array = []
+	var numbers:Array[int] = []
 
 	while true:
 		var v:int = i & 0x7f
@@ -632,7 +632,7 @@ func _write_track( stream:StreamPeerBuffer, track, running_status:bool ) -> bool
 	# @param	running_status
 	#
 
-	var events:Array = track.events.duplicate( )
+	var events:Array[MIDIEventChunk] = track.events.duplicate( )
 	events.sort_custom(Callable(TrackEventSorter,"sort"))
 
 	var buf:StreamPeerBuffer = StreamPeerBuffer.new( )

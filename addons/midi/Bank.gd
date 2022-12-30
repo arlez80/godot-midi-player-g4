@@ -11,10 +11,10 @@ const drum_track_bank:int = 128
 
 # 音色
 class Instrument:
-	var array_base_pitch:Array	# これは本当はPackedFloat32Arrayなんだけど、参照型ではなく値型らしく、代入だけでメモリ使用量が爆発してしまう
-	var array_stream:Array		# AudioStreamWAV[]
-	var ads_state:Array			# VolumeState[]
-	var release_state:Array		# VolumeState[]
+	var array_base_pitch:Array[float]
+	var array_stream:Array[AudioStreamWAV]
+	var ads_state:Array[VolumeState]
+	var release_state:Array[VolumeState]
 	var volume_db:float = 0.0
 	var vel_range_min:int = 0
 	var vel_range_max:int = 127
@@ -45,8 +45,8 @@ class VolumeState:
 class Preset:
 	var name:String = ""
 	var number:int = 0
-	var instruments:Array = Array( )	# Instrument[]
-	var bags:Array = Array( )			# TempSoundFontInstrumentBag[]
+	var instruments:Array = Array( )	# Array[Array[Instrument]]
+	var bags:Array[TempSoundFontBag] = Array( )
 
 	func _init():
 		for i in range( 128 ):
@@ -142,7 +142,7 @@ const head_silent_samples:int = 44100 / 8
 const head_silent_second:float = 1.0 / 8.0
 var head_silent:PackedByteArray = PackedByteArray([])
 
-func set_preset_sample( program_number:int, base_sample:int, base_key:int ) -> void:
+func set_preset_sample( program_number:int, base_sample:AudioStreamWAV, base_key:int ) -> void:
 	#
 	# プリセットに波形を追加する
 	# @param	program_number	プログラム番号
@@ -155,7 +155,7 @@ func set_preset_sample( program_number:int, base_sample:int, base_key:int ) -> v
 	preset.number = program_number
 	for i in range( 0, 128 ):
 		var inst:Instrument = Instrument.new( )
-		inst.array_base_pitch = PackedFloat32Array( [ float( i - base_key ) / 12.0 ] )
+		inst.array_base_pitch = [ float( i - base_key ) / 12.0 ]
 		inst.array_stream = [ base_sample ]
 		inst.preset = preset
 		preset.instruments[i] = inst
@@ -375,8 +375,8 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 			var ibag:TempSoundFontInstrumentBag = pbag.instrument.bags[ibag_index]
 			if ibag.vel_range.high < 100: continue
 			var sample:SoundFont.SoundFontSampleHeader = ibag.sample
-			var array_stream:Array = Array( )
-			var array_base_pitch:PackedFloat32Array = PackedFloat32Array( )
+			var array_stream:Array[AudioStreamWAV] = Array( )
+			var array_base_pitch:Array[float] = Array( )
 
 			for i in range( 0, 2 ):
 				var start:int = sample.start + ibag.sample_start_offset
@@ -454,7 +454,7 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 				else:
 					preset.instruments[key_number].append( instrument )
 				instrument.preset = preset
-				instrument.array_base_pitch = array_base_pitch
+				instrument.array_base_pitch = array_base_pitch.duplicate( )
 				if ibag.original_key != 255:
 					var shift_pitch:float = float( key_number - ibag.original_key ) / 12.0
 					for k in range( len( instrument.array_base_pitch ) ):

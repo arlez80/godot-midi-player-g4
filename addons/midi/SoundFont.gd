@@ -123,15 +123,15 @@ class SoundFontSampleData:
 	var sm24:PackedByteArray
 
 class SoundFontPresetData:
-	var phdr:Array
-	var pbag:Array
-	var pmod:Array
-	var pgen:Array
-	var inst:Array
-	var ibag:Array
-	var imod:Array
-	var igen:Array
-	var shdr:Array
+	var phdr:Array[SoundFontPresetHeader]
+	var pbag:Array[SoundFontBag]
+	var pmod:Array[SoundFontModule]
+	var pgen:Array[SoundFontGenerator]
+	var inst:Array[SoundFontInstrument]
+	var ibag:Array[SoundFontBag]
+	var imod:Array[SoundFontModule]
+	var igen:Array[SoundFontGenerator]
+	var shdr:Array[SoundFontSampleHeader]
 
 class SoundFontPresetHeader:
 	var name:String = ""
@@ -396,7 +396,7 @@ func _read_pdta( stream:StreamPeerBuffer ) -> SoundFontPresetData:
 
 	return pdta
 
-func _read_pdta_phdr( stream:StreamPeerBuffer ) -> Array:
+func _read_pdta_phdr( stream:StreamPeerBuffer ) -> Array[SoundFontPresetHeader]:
 	#
 	# phdr 読み込み
 	# @param	stream	ストリーム
@@ -404,7 +404,7 @@ func _read_pdta_phdr( stream:StreamPeerBuffer ) -> Array:
 	#
 
 	var chunk:SoundFontChunk = self._read_chunk( stream, "phdr" )
-	var phdrs:Array = Array( )
+	var phdrs:Array[SoundFontPresetHeader] = []
 
 	var chunk_stream:StreamPeerBuffer = chunk.stream
 
@@ -423,7 +423,7 @@ func _read_pdta_phdr( stream:StreamPeerBuffer ) -> Array:
 
 	return phdrs
 
-func _read_pdta_bag( stream:StreamPeerBuffer ) -> Array:
+func _read_pdta_bag( stream:StreamPeerBuffer ) -> Array[SoundFontBag]:
 	#
 	# *bag読み込み
 	# @param	stream	ストリーム
@@ -431,7 +431,7 @@ func _read_pdta_bag( stream:StreamPeerBuffer ) -> Array:
 	#
 
 	var chunk:SoundFontChunk = self._read_chunk( stream )
-	var bags:Array = Array( )
+	var bags:Array[SoundFontBag] = Array()
 
 	if chunk.header.substr( 1, 3 ) != "bag":
 		print( "Doesn't exist *bag header." )
@@ -448,7 +448,7 @@ func _read_pdta_bag( stream:StreamPeerBuffer ) -> Array:
 
 	return bags
 
-func _read_pdta_mod( stream:StreamPeerBuffer ) -> Array:
+func _read_pdta_mod( stream:StreamPeerBuffer ) -> Array[SoundFontModule]:
 	#
 	# *mod読み込み
 	# @param	stream	ストリーム
@@ -456,7 +456,7 @@ func _read_pdta_mod( stream:StreamPeerBuffer ) -> Array:
 	#
 
 	var chunk:SoundFontChunk = self._read_chunk( stream )
-	var mods:Array = Array( )
+	var mods:Array[SoundFontModule] = Array( )
 
 	if chunk.header.substr( 1, 3 ) != "mod":
 		print( "Doesn't exist *mod header." )
@@ -476,7 +476,7 @@ func _read_pdta_mod( stream:StreamPeerBuffer ) -> Array:
 
 	return mods
 
-func _read_pdta_gen( stream:StreamPeerBuffer ) -> Array:
+func _read_pdta_gen( stream:StreamPeerBuffer ) -> Array[SoundFontGenerator]:
 	#
 	# gen 読み込み
 	# @param	stream	ストリーム
@@ -484,7 +484,7 @@ func _read_pdta_gen( stream:StreamPeerBuffer ) -> Array:
 	#
 
 	var chunk:SoundFontChunk = self._read_chunk( stream )
-	var gens:Array = Array( )
+	var gens:Array[SoundFontGenerator] = Array( )
 
 	if chunk.header.substr( 1, 3 ) != "gen":
 		print( "Doesn't exist *gen header." )
@@ -506,7 +506,7 @@ func _read_pdta_gen( stream:StreamPeerBuffer ) -> Array:
 
 	return gens
 
-func _read_pdta_inst( stream:StreamPeerBuffer ) -> Array:
+func _read_pdta_inst( stream:StreamPeerBuffer ) -> Array[SoundFontInstrument]:
 	#
 	# inst読み込み
 	# @param	stream	ストリーム
@@ -514,7 +514,7 @@ func _read_pdta_inst( stream:StreamPeerBuffer ) -> Array:
 	#
 
 	var chunk:SoundFontChunk = self._read_chunk( stream, "inst" )
-	var insts:Array = Array( )
+	var insts:Array[SoundFontInstrument] = Array( )
 
 	var chunk_stream:StreamPeerBuffer = chunk.stream
 
@@ -527,7 +527,7 @@ func _read_pdta_inst( stream:StreamPeerBuffer ) -> Array:
 
 	return insts
 
-func _read_pdta_shdr( stream:StreamPeerBuffer ) -> Array:
+func _read_pdta_shdr( stream:StreamPeerBuffer ) -> Array[SoundFontSampleHeader]:
 	#
 	# shdr 読み込み
 	# @param	stream	ストリーム
@@ -535,7 +535,7 @@ func _read_pdta_shdr( stream:StreamPeerBuffer ) -> Array:
 	#
 
 	var chunk:SoundFontChunk = self._read_chunk( stream, "shdr" )
-	var shdrs:Array = Array( )
+	var shdrs:Array[SoundFontSampleHeader] = Array( )
 
 	var chunk_stream:StreamPeerBuffer = chunk.stream
 

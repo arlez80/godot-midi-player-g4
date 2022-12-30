@@ -44,7 +44,7 @@ class GodotMIDIPlayerSysEx:
 		self.xg_system_on = false
 
 class GodotMIDIPlayerTrackStatus:
-	var events:Array = []
+	var events:Array[SMF.MIDIEventChunk] = []
 	var event_pointer:int = 0
 
 class GodotMIDIPlayerChannelStatus:
@@ -209,11 +209,11 @@ var position:float = 0.0
 # 最終位置
 var last_position:int = 0
 # チャンネルステータス
-var channel_status:Array
+var channel_status:Array[GodotMIDIPlayerChannelStatus]
 # サウンドフォントを再生用に加工したもの
 var bank:Bank = null
 # AudioStreamPlayer
-var audio_stream_players:Array = []
+var audio_stream_players:Array[AudioStreamPlayerADSR] = []
 # ドラムトラック用アサイングループ
 var drum_assign_groups:Dictionary = {
 	# Hi-Hats
@@ -236,9 +236,9 @@ var drum_assign_groups:Dictionary = {
 # MIDIチェンネルプレフィックス
 var _midi_channel_prefix:int = 0
 # 曲で使用中のプログラム番号を格納
-var _used_program_numbers:Array = []
+var _used_program_numbers:Array[int] = []
 # MIDIチャンネルエフェクト
-var channel_audio_effects:Array = []
+var channel_audio_effects:Array[GodotMIDIPlayerChannelAudioEffect] = []
 # パンの強さを定義
 var pan_power:float = 1.0
 # リバーブの強さを定義
@@ -410,13 +410,13 @@ func _init_track( ) -> void:
 	# トラック初期化
 	#
 
-	var track_status_events:Array = []
+	var track_status_events:Array[SMF.MIDIEventChunk] = Array()
 
 	if len( self.smf_data.tracks ) == 1:
 		track_status_events = self.smf_data.tracks[0].events
 	else:
 		# Mix multiple tracks to single track
-		var tracks:Array = []
+		var tracks:Array[Dictionary] = Array()
 		var track_id:int = 0
 		for track in self.smf_data.tracks:
 			tracks.append({"track_id": track_id, "pointer":0, "events":track.events, "length": len( track.events )})
@@ -452,7 +452,7 @@ func _analyse_smf( ) -> void:
 	# SMF解析
 	#
 
-	var channels:Array = []
+	var channels:Array[Dictionary] = []
 	for i in range( max_channel ):
 		channels.append({ "number": i, "bank": 0, })
 	self.loop_start = 0.0
@@ -873,7 +873,7 @@ func _process_track_event_note_on( channel:GodotMIDIPlayerChannelStatus, note:in
 	var key_number:int = note + track_key_shift
 	var preset:Bank.Preset = self.bank.get_preset( channel.program, channel.bank )
 	if preset.instruments[key_number] == null: return
-	var instruments:Array = preset.instruments[key_number]
+	var instruments:Array[Bank.Instrument] = preset.instruments[key_number]
 
 	var assign_group:int = key_number
 	if channel.drum_track:

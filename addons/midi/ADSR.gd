@@ -52,15 +52,15 @@ var force_update:bool = false
 var is_check_using_linked:bool
 
 # ADSステート
-@onready var ads_state:Array = [
+@onready var ads_state:Array[Bank.VolumeState] = [
 	Bank.VolumeState.new( 0.0, 0.0 ),
-	Bank.VolumeState.new( 0.2, -144.0 )
+	Bank.VolumeState.new( 0.2, -80.0 )
 	# { "time": 0.2, "jump_to": 0.0 },	# not implemented
 ]
 # Rステート
-@onready var release_state:Array = [
+@onready var release_state:Array[Bank.VolumeState] = [
 	Bank.VolumeState.new( 0.0, 0.0 ),
-	Bank.VolumeState.new( 0.01, -144.0 )
+	Bank.VolumeState.new( 0.01, -80.0 )
 	# { "time": 0.2, "jump_to": 0.0 },	# not implemented
 ]
 
