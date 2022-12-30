@@ -4,7 +4,7 @@
 #	MIT License
 #
 
-class_name MidiPlayer#, "icon.png" # あとからやる
+class_name MidiPlayer
 
 extends Node
 
