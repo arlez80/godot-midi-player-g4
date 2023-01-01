@@ -679,7 +679,7 @@ func set_volume_db( vdb:float ) -> void:
 func _stop_all_notes( ) -> void:
 	for audio_stream_player in self.audio_stream_players:
 		audio_stream_player.hold = false
-		audio_stream_player.stop( )
+		audio_stream_player.note_stop( )
 
 	for channel in self.channel_status:
 		channel.note_on.clear( )
