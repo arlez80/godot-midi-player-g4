@@ -469,5 +469,5 @@ func _notification( what:int ):
 	if what == NOTIFICATION_PREDELETE:
 		for i in self.presets.keys( ):
 			var preset:Preset = self.presets[i]
-			preset.instruments = Array()
-			preset.bags = Array()
+			preset.instruments = []
+			preset.bags = []
