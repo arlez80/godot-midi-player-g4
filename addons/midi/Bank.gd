@@ -50,9 +50,9 @@ class Preset:
 	## バンク番号
 	var number:int = 0
 	## 楽器データ一覧
-	var instruments:Array = Array( )	# Array[Array[Instrument]]
+	var instruments:Array = []	# Array[Array[Instrument]]
 	## 解析処理用一時データ
-	var bags:Array[TempSoundFontBag] = Array( )
+	var bags:Array[TempSoundFontBag] = []
 
 	## コンストラクタ
 	func _init():
@@ -71,7 +71,7 @@ class TempSoundFontBag:
 ## SoundFont解析用
 class TempSoundFontInstrument:
 	var name:String = ""
-	var bags:Array[TempSoundFontInstrumentBag] = Array( )
+	var bags:Array[TempSoundFontInstrumentBag] = []
 
 ## SoundFont解析用
 class TempSoundFontRange:
@@ -371,8 +371,8 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 			var ibag:TempSoundFontInstrumentBag = pbag.instrument.bags[ibag_index]
 			if ibag.vel_range.high < 100: continue
 			var sample:SoundFont.SoundFontSampleHeader = ibag.sample
-			var array_stream:Array[AudioStreamWAV] = Array( )
-			var array_base_pitch:Array[float] = Array( )
+			var array_stream:Array[AudioStreamWAV] = []
+			var array_base_pitch:Array[float] = []
 
 			for i in range( 0, 2 ):
 				var start:int = sample.start + ibag.sample_start_offset
@@ -424,7 +424,7 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 			var s:float = adsr.sustain_vol_env_db
 			var r:float = adsr.release_vol_env_time
 			var volume_db:float = ibag.volume_db
-			var ads_state:Array
+			var ads_state:Array[VolumeState]
 			if 0.001 < a:
 				ads_state = [
 					VolumeState.new( 0.0, -144.0 ),
@@ -436,7 +436,7 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 					VolumeState.new( 0.0, 0.0 ),
 					VolumeState.new( d, s ),
 				]
-			var release_state:Array = [
+			var release_state:Array[VolumeState] = [
 				VolumeState.new( 0.0, s ),
 				VolumeState.new( r, -144.0 ),
 			]

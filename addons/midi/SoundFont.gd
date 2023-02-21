@@ -408,7 +408,7 @@ func _read_pdta_phdr( stream:StreamPeerBuffer ) -> Array[SoundFontPresetHeader]:
 ## @return	bagデータのリスト
 func _read_pdta_bag( stream:StreamPeerBuffer ) -> Array[SoundFontBag]:
 	var chunk:SoundFontChunk = self._read_chunk( stream )
-	var bags:Array[SoundFontBag] = Array()
+	var bags:Array[SoundFontBag] = []
 
 	if chunk.header.substr( 1, 3 ) != "bag":
 		print( "Doesn't exist *bag header." )
@@ -430,7 +430,7 @@ func _read_pdta_bag( stream:StreamPeerBuffer ) -> Array[SoundFontBag]:
 ## @return	modulationデータのリスト
 func _read_pdta_mod( stream:StreamPeerBuffer ) -> Array[SoundFontModule]:
 	var chunk:SoundFontChunk = self._read_chunk( stream )
-	var mods:Array[SoundFontModule] = Array( )
+	var mods:Array[SoundFontModule] = []
 
 	if chunk.header.substr( 1, 3 ) != "mod":
 		print( "Doesn't exist *mod header." )
@@ -455,7 +455,7 @@ func _read_pdta_mod( stream:StreamPeerBuffer ) -> Array[SoundFontModule]:
 ## @return	generatorデータのリスト
 func _read_pdta_gen( stream:StreamPeerBuffer ) -> Array[SoundFontGenerator]:
 	var chunk:SoundFontChunk = self._read_chunk( stream )
-	var gens:Array[SoundFontGenerator] = Array( )
+	var gens:Array[SoundFontGenerator] = []
 
 	if chunk.header.substr( 1, 3 ) != "gen":
 		print( "Doesn't exist *gen header." )
@@ -482,7 +482,7 @@ func _read_pdta_gen( stream:StreamPeerBuffer ) -> Array[SoundFontGenerator]:
 ## @return	楽器データのリスト
 func _read_pdta_inst( stream:StreamPeerBuffer ) -> Array[SoundFontInstrument]:
 	var chunk:SoundFontChunk = self._read_chunk( stream, "inst" )
-	var insts:Array[SoundFontInstrument] = Array( )
+	var insts:Array[SoundFontInstrument] = []
 
 	var chunk_stream:StreamPeerBuffer = chunk.stream
 
@@ -500,7 +500,7 @@ func _read_pdta_inst( stream:StreamPeerBuffer ) -> Array[SoundFontInstrument]:
 ## @return	波形データのリスト
 func _read_pdta_shdr( stream:StreamPeerBuffer ) -> Array[SoundFontSampleHeader]:
 	var chunk:SoundFontChunk = self._read_chunk( stream, "shdr" )
-	var shdrs:Array[SoundFontSampleHeader] = Array( )
+	var shdrs:Array[SoundFontSampleHeader] = []
 
 	var chunk_stream:StreamPeerBuffer = chunk.stream
 

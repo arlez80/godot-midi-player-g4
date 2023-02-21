@@ -455,13 +455,13 @@ func _prepare_to_play( ) -> bool:
 
 ## トラック初期化
 func _init_track( ) -> void:
-	var track_status_events:Array[SMF.MIDIEventChunk] = Array()
+	var track_status_events:Array[SMF.MIDIEventChunk] = []
 
 	if len( self.smf_data.tracks ) == 1:
 		track_status_events = self.smf_data.tracks[0].events
 	else:
 		# Mix multiple tracks to single track
-		var tracks:Array[Dictionary] = Array()
+		var tracks:Array[Dictionary] = []
 		var track_id:int = 0
 		for track in self.smf_data.tracks:
 			tracks.append({"track_id": track_id, "pointer":0, "events":track.events, "length": len( track.events )})
@@ -853,8 +853,9 @@ func _process_track_event_note_on( channel:GodotMIDIPlayerChannelStatus, note:in
 	var track_key_shift:int = self.key_shift if not channel.drum_track else 0
 	var key_number:int = note + track_key_shift
 	var preset:Bank.Preset = self.bank.get_preset( channel.program, channel.bank )
-	if preset.instruments[key_number] == null: return
-	var instruments:Array[Bank.Instrument] = preset.instruments[key_number]
+	if preset.instruments[key_number] == null:
+		return
+	var instruments:Array = preset.instruments[key_number]	# Array[Bank.Instrument]
 
 	var assign_group:int = key_number
 	if channel.drum_track:
