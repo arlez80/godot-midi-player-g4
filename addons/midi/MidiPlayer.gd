@@ -212,8 +212,7 @@ class GodotMIDIPlayerChannelStatusRPN:
 ## 再生速度
 @export_range (0.0, 100.0) var play_speed:float = 1.0
 ## 音量
-@export var volume_db:float = -20.0 : set = set_volume_db
-#TODO: @export_range (-80.0, 0.0) -80がエラーになるのでどうにかする
+@export_range (-80.0, 0.0) var volume_db:float = -20.0 : set = set_volume_db
 ## キーシフト
 @export var key_shift:int = 0
 ## ループフラグ

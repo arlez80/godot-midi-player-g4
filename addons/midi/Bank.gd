@@ -268,11 +268,11 @@ func _read_soundfont_pdta_inst( sf:SoundFont.SoundFontData ) -> Array:
 	var sf_insts:Array = Array( )
 	var bag_index:int = 0
 	var gen_index:int = 0
-	var pdta:SoundFont.SoundFontPresetData = sf.pdta
-	var insts:Array = pdta.inst
-	var ibags:Array = pdta.ibag
-	var igens:Array = pdta.igen
-	var shdrs:Array = pdta.shdr
+	var pdta: = sf.pdta
+	var insts: = pdta.inst
+	var ibags: = pdta.ibag
+	var igens: = pdta.igen
+	var shdrs: = pdta.shdr
 
 	for inst_index in range( 0, len( insts ) - 1 ):
 		var inst:SoundFont.SoundFontInstrument = insts[inst_index]
@@ -324,7 +324,7 @@ func _read_soundfont_pdta_inst( sf:SoundFont.SoundFontData ) -> Array:
 						bag.adsr.release_vol_env_time = pow( 2.0, float( gen.amount ) / 1200.0 )
 					SoundFont.gen_oper_sustain_vol_env:
 						# -144 db == sound font 1440
-						bag.adsr.sustain_vol_env_db = -clamp( float( gen.amount ), 0.0, 1440.0 ) / 10.0
+						bag.adsr.sustain_vol_env_db = -clampf( float( gen.amount ), 0.0, 1440.0 ) / 10.0
 					SoundFont.gen_oper_sample_modes:
 						bag.sample_modes = gen.uamount
 					SoundFont.gen_oper_sample_id:
@@ -333,7 +333,7 @@ func _read_soundfont_pdta_inst( sf:SoundFont.SoundFontData ) -> Array:
 						if bag.original_key == 255:
 							bag.original_key = bag.sample.original_key
 					SoundFont.gen_oper_initial_attenuation:
-						bag.volume_db = -clamp( float( gen.amount ), 0.0, 1440.0 ) / 10.0
+						bag.volume_db = -clampf( float( gen.amount ), 0.0, 1440.0 ) / 10.0
 					#_:
 					#	print( gen.gen_oper )
 			# global zoneでない場合

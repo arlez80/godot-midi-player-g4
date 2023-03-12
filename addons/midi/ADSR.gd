@@ -116,12 +116,12 @@ func note_play( from_position:float = 0.0 ) -> void:
 	self._update_volume( )
 
 	var from_position_skip_silence:float = from_position + Bank.head_silent_second
-	var mix_delay:float = clamp( self.gap_second - AudioServer.get_time_to_next_mix( ), 0.0, self.gap_second )
+	var mix_delay:float = clampf( self.gap_second - AudioServer.get_time_to_next_mix( ), 0.0, self.gap_second )
 	var own_from_position:float = from_position_skip_silence - mix_delay * pow( 2.0, self.base_pitch )
-	super.play( max( 0.0, own_from_position ) )
+	super.play( maxf( 0.0, own_from_position ) )
 	if self.is_check_using_linked:
 		var linked_from_position:float = from_position_skip_silence - mix_delay * pow( 2.0, self.linked_base_pitch )
-		self.linked.play( max( 0.0, linked_from_position ) )
+		self.linked.play( maxf( 0.0, linked_from_position ) )
 
 	self.force_update = true
 	self._update_adsr( 0.0 )
@@ -149,11 +149,9 @@ func _update_adsr( delta:float ) -> void:
 	self.using_timer += delta
 
 	# ADSR選択
-	var use_state = null
+	var use_state:Array[Bank.VolumeState] = self.ads_state
 	if self.releasing:
 		use_state = self.release_state
-	else:
-		use_state = self.ads_state
 
 	var all_states:int = use_state.size( )
 	var last_state:int = all_states - 1
@@ -168,9 +166,9 @@ func _update_adsr( delta:float ) -> void:
 				var pre_state:Bank.VolumeState = use_state[state_number-1]
 				var t:float = 1.0 - ( state.time - self.timer ) / ( state.time - pre_state.time )
 				if not self.releasing and all_states > 2 and ( state_number == 1 or state_number == 2 ):
-					self.current_volume_db = linear_to_db( lerp( db_to_linear( pre_state.volume_db ), db_to_linear( state.volume_db ), t ) )
+					self.current_volume_db = linear_to_db( lerpf( db_to_linear( pre_state.volume_db ), db_to_linear( state.volume_db ), t ) )
 				else:
-					self.current_volume_db = lerp( pre_state.volume_db, state.volume_db, t )
+					self.current_volume_db = lerpf( pre_state.volume_db, state.volume_db, t )
 				break
 
 	var synthed_pitch_bend:float = self.pitch_bend * self.pitch_bend_sensitivity / 12.0
@@ -196,10 +194,10 @@ func _update_volume( ) -> void:
 	var v:float = self.current_volume_db + linear_to_db( float( self.velocity ) / 127.0 )# + self.instrument.volume_db
 
 	if self.is_check_using_linked:
-		v = max( -80.0, linear_to_db( db_to_linear( v ) / self.polyphony_count / 2.0 ) )
+		v = maxf( -80.0, linear_to_db( db_to_linear( v ) / self.polyphony_count / 2.0 ) )
 		self.volume_db = v
 		self.linked.volume_db = v
 	else:
-		v = max( -80.0, linear_to_db( db_to_linear( v ) / self.polyphony_count ) )
+		v = maxf( -80.0, linear_to_db( db_to_linear( v ) / self.polyphony_count ) )
 		self.volume_db = v
 
