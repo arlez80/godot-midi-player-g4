@@ -725,8 +725,8 @@ func _sequence( delta:float ) -> void:
 			self.position += float( self.smf_data.timebase ) * delta * self.seconds_to_timebase * self.play_speed
 			self._process_track( )
 
-	for asp in self.audio_stream_players:
-		asp._update_adsr( delta )
+	#for asp in self.audio_stream_players:
+	#	asp._update_adsr( delta )
 
 ## トラック処理
 ## @return	実行イベント数
