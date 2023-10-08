@@ -11,6 +11,7 @@ extends AudioStreamPlayer
 ## 先頭空白秒数
 const gap_second:float = 1024.0 / 44100.0
 
+## ADSR制御プレイヤー
 @onready var adsr_player:AnimationPlayer = $AnimationPlayer
 
 ## 発音チャンネル
@@ -52,9 +53,7 @@ var linked_base_pitch:float = 0.0
 var polyphony_count:float = 1.0
 
 ## 現在のADSRボリューム
-var current_volume_db:float = 0.0
-## 自動リリースモード？
-var auto_release_mode:bool = false
+var current_volume_db:float = 0.0 : set = set_current_volume_db
 
 ## LinkedSampleを使用中
 var is_check_using_linked:bool
@@ -77,8 +76,6 @@ func set_instrument( _instrument:Bank.Instrument ) -> void:
 	self.instrument = _instrument
 	self.base_pitch = _instrument.array_base_pitch[0]
 	self.stream = _instrument.array_stream[0]
-	self.volume_db = _instrument.first_volume_db
-	self.current_volume_db = _instrument.first_volume_db
 
 	self.adsr_player.remove_animation_library( "" )
 	self.adsr_player.add_animation_library( "", _instrument.adsr_states )
@@ -97,9 +94,9 @@ func note_play( from_position:float = 0.0 ) -> void:
 	self.linked.bus = self.bus
 	self.pitch_scale = 1.0
 	self.linked.pitch_scale = 1.0
+	self.volume_db = self.instrument.first_volume_db
 
 	self.adsr_player.play( "ADS" )
-	self._update_volume( )
 
 	var from_position_skip_silence:float = from_position + Bank.head_silent_second
 	var mix_delay:float = clampf( self.gap_second - AudioServer.get_time_to_next_mix( ), 0.0, self.gap_second )
@@ -138,8 +135,6 @@ func _process( delta:float ) -> void:
 	self.pitch_scale = pow( 2.0, self.base_pitch + synthed_modulation + synthed_pitch_bend )
 	self.linked.pitch_scale = pow( 2.0, self.linked_base_pitch + synthed_modulation + synthed_pitch_bend )
 
-	self._update_volume( )
-
 	if self.hold:
 		pass
 	else:
@@ -151,8 +146,10 @@ func _process( delta:float ) -> void:
 				self.releasing = true
 
 ## 音量を更新
-func _update_volume( ) -> void:
-	var v:float = self.current_volume_db + linear_to_db( float( self.velocity ) / 127.0 )# + self.instrument.volume_db
+func set_current_volume_db( _current_volume_db:float ) -> void:
+	current_volume_db = _current_volume_db
+
+	var v:float = current_volume_db + linear_to_db( float( self.velocity ) / 127.0 )# + self.instrument.volume_db
 	if self.is_check_using_linked:
 		v = maxf( -80.0, linear_to_db( db_to_linear( v ) / self.polyphony_count / 2.0 ) )
 		self.volume_db = v

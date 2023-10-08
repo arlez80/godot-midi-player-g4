@@ -881,7 +881,6 @@ func _process_track_event_note_on( channel:GodotMIDIPlayerChannelStatus, note:in
 				note_player.pitch_bend_sensitivity = channel.rpn.pitch_bend_sensitivity
 				note_player.modulation = channel.modulation
 				note_player.modulation_sensitivity = channel.rpn.modulation_sensitivity
-				note_player.auto_release_mode = channel.drum_track
 				note_player.polyphony_count = float( polyphony_count )
 				note_player.note_stop( )
 				note_player.set_instrument( instrument )
