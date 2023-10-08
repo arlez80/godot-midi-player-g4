@@ -2,7 +2,7 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/E1E44AWTA)
 
-Software MIDI player library for Godot Engine 4.1.1 later
+Software MIDI player library for Godot Engine 4.1.2 later
 
 ## for Godot Engine 3
 
@@ -10,7 +10,7 @@ Software MIDI player library for Godot Engine 4.1.1 later
 
 ## Demo
 
-* [download](https://bitbucket.org/arlez80/godot-midi-player/downloads/demo.zip)
+* [download](https://bitbucket.org/arlez80/godot-midi-player-g4/downloads/demo.zip)
 	* This demo can get MIDIInput events. You can play using MIDI keyboards!
 * BGM "failyland_gm.mid" from [IvyMaze]( http://ivymaze.sakura.ne.jp/ )
 * Youtube: [Demo #1](https://www.youtube.com/watch?v=SdrU4uRepVs)
