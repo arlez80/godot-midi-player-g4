@@ -119,6 +119,7 @@ class TempSoundFontInstrumentBag:
 		new.fine_tune = fine_tune
 		new.original_key = original_key
 		new.keynum = keynum
+		new.sample_modes = sample_modes
 		new.key_range = key_range.duplicate( )
 		new.vel_range = vel_range.duplicate( )
 		new.volume_db = volume_db
@@ -396,7 +397,7 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 					ass.mix_rate = 44100
 					ass.stereo = false
 					ass.loop_mode = AudioStreamWAV.LOOP_DISABLED
-					if ( ibag.sample_modes == SoundFont.sample_mode_loop_continuously ) or ( start + 64 <= start_loop and ibag.sample_modes == -1 and preset.number != drum_track_bank << 7 ):
+					if ibag.sample_modes == SoundFont.sample_mode_loop_continuously or ibag.sample_modes == SoundFont.sample_mode_loop_ends_by_key_depression:
 						ass.loop_mode = AudioStreamWAV.LOOP_FORWARD
 						ass.loop_begin = start_loop - start + append_head_silent_samples
 						ass.loop_end = end_loop - start + append_head_silent_samples
