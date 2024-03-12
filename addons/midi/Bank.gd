@@ -390,21 +390,21 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 				if loaded_key in loaded_sample_data:
 					array_stream.append( loaded_sample_data[loaded_key] )
 				else:
-					var ass: = AudioStreamWAV.new( )
+					var asw: = AudioStreamWAV.new( )
 
-					ass.data = append_head_silent + sample_base.slice( start * 2, end * 2 - 1 )
-					ass.format = AudioStreamWAV.FORMAT_16_BITS
-					ass.mix_rate = 44100
-					ass.stereo = false
-					ass.loop_mode = AudioStreamWAV.LOOP_DISABLED
+					asw.data = append_head_silent + sample_base.slice( start * 2, end * 2 - 1 )
+					asw.format = AudioStreamWAV.FORMAT_16_BITS
+					asw.mix_rate = 44100
+					asw.stereo = false
+					asw.loop_mode = AudioStreamWAV.LOOP_DISABLED
 					if ibag.sample_modes == SoundFont.sample_mode_loop_continuously or ibag.sample_modes == SoundFont.sample_mode_loop_ends_by_key_depression:
-						ass.loop_mode = AudioStreamWAV.LOOP_FORWARD
-						ass.loop_begin = start_loop - start + append_head_silent_samples
-						ass.loop_end = end_loop - start + append_head_silent_samples
+						asw.loop_mode = AudioStreamWAV.LOOP_FORWARD
+						asw.loop_begin = start_loop - start + append_head_silent_samples
+						asw.loop_end = end_loop - start + append_head_silent_samples
 
-					loaded_sample_data[loaded_key] = ass
+					loaded_sample_data[loaded_key] = asw
 
-					array_stream.append( ass )
+					array_stream.append( asw )
 
 				array_base_pitch.append( base_pitch )
 
