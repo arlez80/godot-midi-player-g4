@@ -2,7 +2,7 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/E1E44AWTA)
 
-Software MIDI player library for Godot Engine 4.1.2 later
+Software MIDI player library for Godot Engine 4.2 later
 
 ## for Godot Engine 3
 
