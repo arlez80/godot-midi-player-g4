@@ -4,6 +4,7 @@
 ##	MIT License
 ##
 
+@icon("icon.png")
 class_name MidiPlayer
 
 extends Node
