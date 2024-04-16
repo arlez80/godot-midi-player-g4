@@ -234,15 +234,6 @@ class GodotMIDIPlayerChannelStatusRPN:
 # -----------------------------------------------------------------------------
 # 変数
 
-## MIDI Playerスレッド
-var thread:Thread = null
-## thread用mutex
-var mutex:Mutex = Mutex.new()
-## ステッド削除
-var thread_delete:bool = false
-## スレッドなしモード
-var no_thread_mode:bool = false
-
 ## MIDIデータ
 var smf_data:SMF.SMFData = null : set = set_smf_data
 ## MIDIトラックデータ smf_dataを再生用に加工したデータが入る
@@ -335,10 +326,6 @@ signal finished
 
 ## 準備
 func _ready( ):
-	# HTML5 もしくは デバッグモード時には強制的にスレッド未使用モードに変更する
-	if OS.get_name( ) == "HTML5" or OS.is_debug_build( ):
-		self.no_thread_mode = true
-
 	if AudioServer.get_bus_index( self.midi_master_bus_name ) == -1:
 		AudioServer.add_bus( -1 )
 		var midi_master_bus_idx:int = AudioServer.get_bus_count( ) - 1
@@ -402,10 +389,7 @@ func _ready( ):
 func _notification( what:int ):
 	# 破棄時
 	if what == NOTIFICATION_PREDELETE:
-		self.thread_delete = true
-		if self.thread != null:
-			self.thread.wait_to_finish( )
-			self.thread = null
+		pass
 		#再利用するので削除しないことにした
 		#AudioServer.remove_bus( AudioServer.get_bus_index( self.midi_master_bus_name ) )
 		#for i in range( 0, 16 ):
@@ -687,40 +671,6 @@ func _stop_all_notes( ) -> void:
 ## 毎フレーム処理
 ## @param	delta
 func _process( delta:float ) -> void:
-	if self.no_thread_mode:
-		self._sequence( delta )
-	else:
-		if self.thread == null or ( not self.thread.is_alive( ) ):
-			self._lock( "_process" )
-			if self.thread != null:
-				self.thread.wait_to_finish( )
-			self.thread = Thread.new( )
-			self.thread.start(Callable(self,"_thread_process"))
-			self._unlock( "_process" )
-
-## スレッドでの処理
-func _thread_process( ) -> void:
-	var last_time:int = Time.get_ticks_usec( )
-
-	while not self.thread_delete:
-		self._lock( "_thread_process" )
-
-		var current_time:int = Time.get_ticks_usec( )
-		var delta:float = ( current_time - last_time ) / 1000000.0
-		self._sequence( delta )
-
-		self._unlock( "_thread_process" )
-
-		last_time = current_time
-		var msec:int = int( 1000 / self.sequence_per_seconds )
-		OS.delay_msec( msec )
-
-## シーケンス処理を行う
-## @param	delta	前回からの経過時間
-func _sequence( delta:float ) -> void:
-	if delta <= 0.0:
-		return
-
 	if self.smf_data != null:
 		if self.playing:
 			self.position += float( self.smf_data.timebase ) * delta * self.seconds_to_timebase * self.play_speed
