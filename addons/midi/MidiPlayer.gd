@@ -395,22 +395,8 @@ func _notification( what:int ):
 		#for i in range( 0, 16 ):
 		#	AudioServer.remove_bus( AudioServer.get_bus_index( self.midi_channel_bus_name % i ) )
 
-## Mutex Lock デバッグ用途
-## @param	callee	呼び出し元
-func _lock( callee:String ) -> void:
-	# print( "locked by %s" % callee )
-	self.mutex.lock( )
-
-## Mutex Unlock (for debug purpose)
-## @param	callee	呼び出し元
-func _unlock( callee:String ) -> void:
-	# print( "unlocked by %s" % callee )
-	self.mutex.unlock( )
-
 ## 再生前の初期化
 func _prepare_to_play( ) -> bool:
-	self._lock( "prepare_to_play" )
-
 	# ファイル読み込み
 	if self.smf_data == null:
 		var smf_reader: = SMF.new( )
@@ -421,15 +407,12 @@ func _prepare_to_play( ) -> bool:
 		else:
 			self.smf_data = null
 			self.playing = false
-			self._unlock( "prepare_to_play" )
 			return false
 
 	self.sys_ex.initialize( )
 	self._init_track( )
 	self._analyse_smf( )
 	self._init_channel( )
-
-	self._unlock( "prepare_to_play" )
 
 	# サウンドフォントの再読み込みをさせる
 	if not self.load_all_voices_from_soundfont:
@@ -535,7 +518,6 @@ func play( from_position:float = 0.0 ) -> void:
 ## シーク
 ## @param	from_position	再生位置
 func seek( to_position:float ) -> void:
-	self._lock( "seek" )
 	self._previous_time = 0.0
 	self._stop_all_notes( )
 	self.position = to_position
@@ -565,17 +547,12 @@ func seek( to_position:float ) -> void:
 				pass
 		pointer += 1
 	self.track_status.event_pointer = pointer
-	self._unlock( "seek" )
 
 ## 停止
 func stop( ) -> void:
-	self._lock( "stop" )
-
 	self._previous_time = 0.0
 	self._stop_all_notes( )
 	self.playing = false
-
-	self._unlock( "stop" )
 
 ## リセット命令を強制的に発行する
 func send_reset( ) -> void:
@@ -591,8 +568,6 @@ func set_file( path:String ) -> void:
 ## 同時発音数変更
 ## @param	mp	同時発音数
 func set_max_polyphony( mp:int ) -> void:
-	self._lock( "set_max_polyphony" )
-
 	max_polyphony = mp
 
 	# 削除
@@ -608,18 +583,13 @@ func set_max_polyphony( mp:int ) -> void:
 		self.add_child( audio_stream_player )
 		self.audio_stream_players.append( audio_stream_player )
 
-	self._unlock( "set_max_polyphony" )
-
 ## サウンドフォント変更
 ## @param	path	ファイルパス
 func set_soundfont( path:String ) -> void:
-	self._lock( "set_soundfont" )
-
 	soundfont = path
 
 	if path == null or path == "":
 		self.bank = null
-		self._unlock( "set_soundfont" )
 		return
 
 	var sf_reader: = SoundFont.new( )
@@ -631,8 +601,6 @@ func set_soundfont( path:String ) -> void:
 			self.bank.read_soundfont( result.data )
 		else:
 			self.bank.read_soundfont( result.data, self._used_program_numbers )
-
-	self._unlock( "set_soundfont" )
 
 ## SMFデータ更新
 ## @param	sd	SMFデータ
@@ -655,9 +623,7 @@ func set_volume_db( vdb:float ) -> void:
 	if not self.is_audio_server_inited:
 		return
 
-	self._lock( "set_volume_db" )
 	AudioServer.set_bus_volume_db( AudioServer.get_bus_index( self.midi_master_bus_name ), self.volume_db )
-	self._unlock( "set_volume_db" )
 
 ## 全音を止める
 func _stop_all_notes( ) -> void:
