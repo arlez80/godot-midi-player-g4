@@ -1,5 +1,6 @@
 ##
 ## Standard MIDI File reader/writer by Yui Kinomoto @arlez80
+## MIT LICENSE
 ##
 
 class_name SMF
@@ -628,10 +629,10 @@ func _read_string( stream:StreamPeerBuffer, size:int ) -> String:
 # 書き込み: Writer
 
 ## 書き込む
-## @param	smf	SMF structure
+## @param	smf	SMFData structure
 ## @param	running_status	use running status
 ## @return	PackedByteArray
-func write( smf:SMF, running_status:bool = false ):
+func write( smf:SMFData, running_status:bool = false ):
 	var stream:StreamPeerBuffer = StreamPeerBuffer.new( )
 	stream.big_endian = true
 	
@@ -653,6 +654,12 @@ func write( smf:SMF, running_status:bool = false ):
 class TrackEventSorter:
 	static func sort( a, b ):
 		if a.time < b.time:
+			return true
+		elif b.time < a.time:
+			return false
+		elif a.event.type < b.event.type:
+			# note_off が note_on の後に行かないように
+			# TODO: note_on velocity:0 のランニングステータスに対応する
 			return true
 		return false
 
