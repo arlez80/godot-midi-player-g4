@@ -631,8 +631,9 @@ func _read_string( stream:StreamPeerBuffer, size:int ) -> String:
 ## 書き込む
 ## @param	smf	SMFData structure
 ## @param	running_status	use running status
+## @param	sort_events	イベントをソートする
 ## @return	PackedByteArray
-func write( smf:SMFData, running_status:bool = false ):
+func write( smf:SMFData, running_status:bool = false, sort_events:bool = true ):
 	var stream:StreamPeerBuffer = StreamPeerBuffer.new( )
 	stream.big_endian = true
 	
@@ -645,7 +646,7 @@ func write( smf:SMFData, running_status:bool = false ):
 	stream.put_u16( smf.timebase )
 
 	for t in smf.tracks:
-		if not self._write_track( stream, t, running_status ):
+		if not self._write_track( stream, t, running_status, sort_events ):
 			return null
 
 	return stream.data_array
@@ -684,9 +685,12 @@ func _write_variable_int( stream:StreamPeerBuffer, i:int ):
 ## @param	stream
 ## @param	track
 ## @param	running_status
-func _write_track( stream:StreamPeerBuffer, track, running_status:bool ) -> bool:
+## @param	sort_events
+## @return
+func _write_track( stream:StreamPeerBuffer, track, running_status:bool, sort_events:bool ) -> bool:
 	var events:Array[MIDIEventChunk] = track.events.duplicate( )
-	events.sort_custom(Callable(TrackEventSorter,"sort"))
+	if sort_events:
+		events.sort_custom(Callable(TrackEventSorter,"sort"))
 
 	var buf:StreamPeerBuffer = StreamPeerBuffer.new( )
 	buf.big_endian = true
