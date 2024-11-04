@@ -160,7 +160,7 @@ func set_preset_sample( program_number:int, base_sample:AudioStreamWAV, base_key
 	var preset:Preset = Preset.new( )
 	preset.name = "#%03d" % program_number
 	preset.number = program_number
-	for i in range( 0, 128 ):
+	for i in 128:
 		var inst:Instrument = Instrument.new( )
 		inst.array_base_pitch = [ float( i - base_key ) / 12.0 ]
 		inst.array_stream = [ base_sample ]
@@ -205,7 +205,7 @@ func read_soundfont( sf:SoundFont.SoundFontData, need_program_numbers:Array = []
 
 	if self.head_silent.size( ) == 0:
 		var temp:Array = []
-		for i in range( self.head_silent_samples * 2 ):
+		for i in self.head_silent_samples * 2:
 			temp.append( 0 )
 		self.head_silent = PackedByteArray( temp )
 
@@ -214,7 +214,7 @@ func read_soundfont( sf:SoundFont.SoundFontData, need_program_numbers:Array = []
 
 	var bag_index:int = 0
 	var gen_index:int = 0
-	for phdr_index in range( 0, len( sf.pdta.phdr )-1 ):
+	for phdr_index in ( sf.pdta.phdr.size( ) - 1 ):
 		var phdr:SoundFont.SoundFontPresetHeader = sf.pdta.phdr[phdr_index]
 
 		var preset:Preset = Preset.new( )
@@ -223,12 +223,13 @@ func read_soundfont( sf:SoundFont.SoundFontData, need_program_numbers:Array = []
 		preset.name = phdr.name
 		preset.number = program_number
 
+
 		var bag_next:int = sf.pdta.phdr[phdr_index+1].preset_bag_index
-		for bag_count in range( bag_index, bag_next ):
+		for bag_count in Vector2i( bag_index, bag_next ):
 			var gen_next:int = sf.pdta.pbag[bag_count+1].gen_ndx
 			var bag:TempSoundFontBag = TempSoundFontBag.new( )
 			bag.preset = preset
-			for gen_count in range( gen_index, gen_next ):
+			for gen_count in Vector2i( gen_index, gen_next ):
 				var gen:SoundFont.SoundFontGenerator = sf.pdta.pgen[gen_count]
 				match gen.gen_oper:
 					SoundFont.gen_oper_coarse_tune:
@@ -256,7 +257,7 @@ func read_soundfont( sf:SoundFont.SoundFontData, need_program_numbers:Array = []
 
 		#times.append( Time.get_ticks_msec( ) )
 
-	#for i in range( len( times ) - 1 ):
+	#for i in ( times.size( ) - 1 ):
 	#	var diff:int = times[i+1] - times[i]
 	#	if 10 <= diff:
 	#		printt( i, diff )
@@ -275,16 +276,16 @@ func _read_soundfont_pdta_inst( sf:SoundFont.SoundFontData ) -> Array:
 	var igens: = pdta.igen
 	var shdrs: = pdta.shdr
 
-	for inst_index in range( 0, len( insts ) - 1 ):
+	for inst_index in ( insts.size( ) - 1 ):
 		var inst:SoundFont.SoundFontInstrument = insts[inst_index]
 		var sf_inst:TempSoundFontInstrument = TempSoundFontInstrument.new( )
 
 		var bag_next:int = insts[inst_index+1].inst_bag_ndx
 		var global_bag:TempSoundFontInstrumentBag = TempSoundFontInstrumentBag.new( )
-		for bag_count in range( bag_index, bag_next ):
+		for bag_count in Vector2i( bag_index, bag_next ):
 			var bag:TempSoundFontInstrumentBag = global_bag.duplicate( )
 			var gen_next:int = ibags[bag_count+1].gen_ndx
-			for gen_count in range( gen_index, gen_next ):
+			for gen_count in Vector2i( gen_index, gen_next ):
 				var gen:SoundFont.SoundFontGenerator = igens[gen_count]
 				match gen.gen_oper:
 					SoundFont.gen_oper_key_range:
@@ -365,17 +366,17 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 	var append_head_silent:PackedByteArray = self.head_silent
 	var append_head_silent_samples:int = self.head_silent_samples
 
-	for pbag_index in range( 0, preset.bags.size( ) ):
+	for pbag_index in preset.bags.size( ):
 		var pbag:TempSoundFontBag = preset.bags[pbag_index]
 
-		for ibag_index in range( 0, pbag.instrument.bags.size( ) ):
+		for ibag_index in pbag.instrument.bags.size( ):
 			var ibag:TempSoundFontInstrumentBag = pbag.instrument.bags[ibag_index]
 			if ibag.vel_range.high < 100: continue
 			var sample:SoundFont.SoundFontSampleHeader = ibag.sample
 			var array_stream:Array[AudioStreamWAV] = []
 			var array_base_pitch:Array[float] = []
 
-			for i in range( 0, 2 ):
+			for i in 2:
 				var start:int = sample.start + ibag.sample_start_offset
 				var end:int = sample.end + ibag.sample_end_offset
 				var start_loop:int = sample.start_loop + ibag.sample_start_loop_offset
@@ -441,7 +442,7 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 				VolumeState.new( 0.0, s ),
 				VolumeState.new( r, -144.0 ),
 			]
-			for key_number in range( key_range.low, key_range.high + 1 ):
+			for key_number in Vector2i( key_range.low, key_range.high + 1 ):
 				#if preset.number == drum_track_bank << 7:
 				#	if 36 <= key_number and key_number <= 40:
 				#		print( key_number, " # ", ibag.sample.name, " # ", volume_db );
@@ -454,7 +455,7 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 				instrument.array_base_pitch = array_base_pitch.duplicate( )
 				if ibag.original_key != 255:
 					var shift_pitch:float = float( key_number - ibag.original_key ) / 12.0
-					for k in range( len( instrument.array_base_pitch ) ):
+					for k in instrument.array_base_pitch.size( ):
 						instrument.array_base_pitch[k] += shift_pitch
 				instrument.array_stream = array_stream
 

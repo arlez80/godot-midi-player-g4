@@ -465,7 +465,7 @@ func _read_pdta_gen( stream:StreamPeerBuffer ) -> Array[SoundFontGenerator]:
 
 	# 4 bytes
 	#while 0 < chunk_stream.get_available_bytes( ):
-	for i in range( chunk_stream.get_available_bytes( ) / 4 ):
+	for i in chunk_stream.get_available_bytes( ) / 4:
 		var gen:SoundFontGenerator = SoundFontGenerator.new( )
 		
 		gen.gen_oper = chunk_stream.get_u16( )

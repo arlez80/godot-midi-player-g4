@@ -136,7 +136,7 @@ func note_stop( ) -> void:
 
 ## リリース開始
 func start_release( ) -> void:
-	self.request_release_second = self.gap_second - AudioServer.get_time_to_next_mix( )
+	self.request_release_second = self.gap_second - maxf( AudioServer.get_time_to_next_mix( ), 0.0 )
 	self.request_release = true
 
 ## ADSR制御
@@ -200,4 +200,3 @@ func _update_volume( ) -> void:
 	else:
 		v = maxf( -80.0, linear_to_db( db_to_linear( v ) / self.polyphony_count ) )
 		self.volume_db = v
-

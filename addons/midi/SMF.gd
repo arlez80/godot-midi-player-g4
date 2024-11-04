@@ -391,8 +391,9 @@ func _read( input:StreamPeerBuffer ) -> SMFData:
 	smf.track_count = header.stream.get_u16( )
 	smf.timebase = header.stream.get_u16( )
 
-	for i in range( 0, smf.track_count ):
+	for i in smf.track_count:
 		var track = self._read_track( input, i )
+		
 		if track == null:
 			return null
 		smf.tracks.append( track )
@@ -677,7 +678,7 @@ func _write_variable_int( stream:StreamPeerBuffer, i:int ):
 		if i == 0:
 			break
 
-	for k in range( numbers.size( ) - 1 ):
+	for k in ( numbers.size( ) - 1 ):
 		stream.put_u8( numbers.pop_back( ) | 0x80 )
 	stream.put_u8( numbers.pop_back( ) )
 
