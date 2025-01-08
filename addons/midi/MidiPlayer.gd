@@ -228,8 +228,6 @@ class GodotMIDIPlayerChannelStatusRPN:
 @export var mix_target:AudioStreamPlayer.MixTarget = AudioStreamPlayer.MIX_TARGET_STEREO
 ## 出力先
 @export var bus:StringName = &"Master"
-## 1秒間処理する回数
-@export_range (10, 480) var sequence_per_seconds:int = 120
 
 # -----------------------------------------------------------------------------
 # 変数
