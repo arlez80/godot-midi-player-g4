@@ -771,7 +771,7 @@ func _process_track_event_note_on( channel:GodotMIDIPlayerChannelStatus, note:in
 	var preset:Bank.Preset = self.bank.get_preset( channel.program, channel.bank )
 	if preset.instruments[key_number] == null:
 		return
-	var instruments:Array = preset.instruments[key_number]	# Array[Bank.Instrument]
+	var instruments:Array = preset.instruments[key_number] # Bank.Instrument
 
 	var assign_group:int = key_number
 	if channel.drum_track:
@@ -782,10 +782,12 @@ func _process_track_event_note_on( channel:GodotMIDIPlayerChannelStatus, note:in
 		self._process_track_event_note_off( channel, note, true )
 
 	var polyphony_count:int = 0
+	# まずカウントを先にする
 	for instrument in instruments:
 		if instrument.vel_range_min <= velocity and velocity <= instrument.vel_range_max:
 			polyphony_count += 1
 
+	# 各プレイヤーを再生する
 	for instrument in instruments:
 		if instrument.vel_range_min <= velocity and velocity <= instrument.vel_range_max:
 			var note_player:AudioStreamPlayerADSR = self._get_idle_player( )
