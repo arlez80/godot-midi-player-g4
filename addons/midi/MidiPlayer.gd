@@ -31,6 +31,10 @@ const drum_track_channel:int = 0x09
 const midi_master_bus_name:String = "arlez80_GMP_MASTER_BUS"
 ## MIDI Channnel Bus Name
 const midi_channel_bus_name:String = "arlez80_GMP_CHANNEL_BUS%d"
+## MIDI Channnel Bus Name Left
+const midi_channel_bus_name_left:String = "arlez80_GMP_CHANNEL_BUS%d_L"
+## MIDI Channnel Bus Name Right
+const midi_channel_bus_name_right:String = "arlez80_GMP_CHANNEL_BUS%d_R"
 
 # -----------------------------------------------------------------------------
 # Classes
@@ -334,7 +338,8 @@ func _ready( ):
 		for i in range( 0, 16 ):
 			AudioServer.add_bus( -1 )
 			var midi_channel_bus_idx:int = AudioServer.get_bus_count( ) - 1
-			AudioServer.set_bus_name( midi_channel_bus_idx, self.midi_channel_bus_name % i )
+			var channel_bus_name:String = self.midi_channel_bus_name % i
+			AudioServer.set_bus_name( midi_channel_bus_idx, channel_bus_name )
 			AudioServer.set_bus_send( midi_channel_bus_idx, self.midi_master_bus_name )
 			AudioServer.set_bus_volume_db( midi_channel_bus_idx, 0.0 )
 
@@ -348,6 +353,26 @@ func _ready( ):
 			AudioServer.add_bus_effect( midi_channel_bus_idx, cae.ae_panner )
 			AudioServer.add_bus_effect( midi_channel_bus_idx, cae.ae_reverb )
 			self.channel_audio_effects.append( cae )
+
+			# ステレオサブバスをステレオサンプル再生用に作成する
+			# 強制左パン
+			AudioServer.add_bus( -1 )
+			var left_bus_idx:int = AudioServer.get_bus_count( ) - 1
+			AudioServer.set_bus_name( left_bus_idx, self.midi_channel_bus_name_left % i )
+			AudioServer.set_bus_send( left_bus_idx, channel_bus_name )
+			AudioServer.set_bus_volume_db( left_bus_idx, 0.0 )
+			var left_panner:AudioEffectPanner = AudioEffectPanner.new( )
+			left_panner.pan = -1.0
+			AudioServer.add_bus_effect( left_bus_idx, left_panner )
+			# 強制右パン
+			AudioServer.add_bus( -1 )
+			var right_bus_idx:int = AudioServer.get_bus_count( ) - 1
+			AudioServer.set_bus_name( right_bus_idx, self.midi_channel_bus_name_right % i )
+			AudioServer.set_bus_send( right_bus_idx, channel_bus_name )
+			AudioServer.set_bus_volume_db( right_bus_idx, 0.0 )
+			var right_panner:AudioEffectPanner = AudioEffectPanner.new( )
+			right_panner.pan = 1.0
+			AudioServer.add_bus_effect( right_bus_idx, right_panner )
 	else:
 		for i in range( 0, 16 ):
 			var midi_channel_bus_idx:int = 0
@@ -1082,3 +1107,25 @@ func get_now_playing_polyphony( ) -> int:
 		if audio_stream_player.playing:
 			polyphony += 1
 	return polyphony
+
+## MIDIファイルをバイナリデータから読み込む
+## @param	byte_array	MIDIデータ
+## @return	成功すれば true、失敗すれば false を返す
+func load_from_bytes( byte_array: PackedByteArray ) -> bool:
+	var smf_reader = SMF.new( )
+	var result = smf_reader.read_data( byte_array )
+	if result.error == OK:
+		self.smf_data = result.data
+	else:
+		self.smf_data = null
+		return false
+
+	self.sys_ex.initialize( )
+	self._init_track( )
+	self._analyse_smf( )
+	self._init_channel( )
+
+	if not self.load_all_voices_from_soundfont:
+		self.set_soundfont( self.soundfont )
+
+	return true

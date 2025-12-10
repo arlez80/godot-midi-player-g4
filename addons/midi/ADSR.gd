@@ -10,6 +10,10 @@ extends AudioStreamPlayer
 
 ## 先頭空白秒数
 const gap_second:float = 1024.0 / 44100.0
+## ステレオバス名（左）
+const stereo_bus_name_left:String = "arlez80_GMP_CHANNEL_BUS%d_L"
+## ステレオバス名（右）
+const stereo_bus_name_right:String = "arlez80_GMP_CHANNEL_BUS%d_R"
 
 ## 発音チャンネル
 var channel_number:int = -1
@@ -61,6 +65,8 @@ var force_update:bool = false
 
 ## LinkedSampleを使用中
 var is_check_using_linked:bool
+## ステレオサンプル（左右分離が必要か）
+var is_stereo_sample:bool = false
 
 ## ADSステート
 @onready var ads_state:Array[Bank.VolumeState] = [
@@ -95,6 +101,7 @@ func set_instrument( _instrument:Bank.Instrument ) -> void:
 	self.stream = _instrument.array_stream[0]
 	self.ads_state = _instrument.ads_state
 	self.release_state = _instrument.release_state
+	self.is_stereo_sample = _instrument.is_stereo_sample
 
 	self.is_check_using_linked = self._check_using_linked( )
 	if self.is_check_using_linked:
@@ -108,9 +115,15 @@ func note_play( from_position:float = 0.0 ) -> void:
 	self.request_release = false
 	self.timer = 0.0
 	self.using_timer = 0.0
-	self.linked.bus = self.bus
 	self.pitch_scale = 1.0
 	self.linked.pitch_scale = 1.0
+
+	# ステレオサンプルであれば、L/Rバスを分ける
+	if self.is_stereo_sample and self.is_check_using_linked and self.channel_number >= 0:
+		self.bus = self.stereo_bus_name_left % self.channel_number
+		self.linked.bus = self.stereo_bus_name_right % self.channel_number
+	else:
+		self.linked.bus = self.bus
 
 	self.current_volume_db = self.ads_state[0].volume_db
 	self._update_volume( )
